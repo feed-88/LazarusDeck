@@ -50,6 +50,13 @@ public class HttpRequestSecurityTests
     }
 
     [Fact]
+    public void PinReset_AllowsIpv6LoopbackOrigin()
+    {
+        Assert.True(HttpRequestSecurity.IsAllowedPost("/api/pin/reset",
+            Headers("[::1]:8765", "http://[::1]:8765"), Port));
+    }
+
+    [Fact]
     public void WebViewMutation_AllowsSameOriginLanRequest()
     {
         Assert.True(HttpRequestSecurity.IsAllowedPost("/api/input",
