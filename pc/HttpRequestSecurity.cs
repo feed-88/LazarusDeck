@@ -52,7 +52,7 @@ internal static class HttpRequestSecurity
             uri.Scheme != Uri.UriSchemeHttp || uri.UserInfo.Length != 0 ||
             uri.AbsolutePath != "/" || uri.Query.Length != 0 || uri.Fragment.Length != 0)
             return false;
-        return uri.Port == port && uri.Host.Equals(host, StringComparison.OrdinalIgnoreCase);
+        return uri.Port == port && uri.Host.Trim('[', ']').Equals(host, StringComparison.OrdinalIgnoreCase);
     }
 
     static bool MatchesReferer(string value, string host, int port)
