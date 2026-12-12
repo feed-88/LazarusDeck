@@ -56,14 +56,24 @@ The version number is included in the Git tag and release title, not in the down
 
 ## Updates and new versions
 
-Windows and Android installation files are generated automatically whenever a new version of TabPanel is released. Both files are published on the [GitHub Releases page](https://github.com/feed-88/TabPanel/releases/latest).
+Windows and Android installation files are generated automatically when a version tag is pushed. Both files are published on the [GitHub Releases page](https://github.com/feed-88/TabPanel/releases/latest).
 
-You do not need to build the application manually or configure development tools on your computer. Simply download the two files from the release:
+The Git tag is the source of truth for release versioning. The release workflow derives the Windows assembly/file/informational versions and the Android versionName/versionCode from that tag. The tracked Android manifest intentionally contains no hard-coded version.
+
+CI builds use a distinct -ci.N version based on the latest version tag and the GitHub Actions run number, so test APKs and Windows artifacts can be identified separately from releases.
+
+For a reproducible local build, use the repository-root PowerShell script on Windows:
+
+```powershell
+./build.ps1 -VersionTag v1.2.0
+```
+
+Omit -VersionTag to use the latest available version tag. Use -Target Windows or -Target Android to build only one platform. Android builds use a local debug key unless a persistent signing keystore is configured; debug-signed APKs are for testing only. See [CONTRIBUTING.md](CONTRIBUTING.md#android-release-signing) for Android SDK setup and release-signing secrets.
+
+For normal use, simply download the two release files:
 
 - **Windows:** `TabPanel.exe`
 - **Android:** `TabPanel.apk`
-
-The version is identified by the GitHub release tag (for example, `v1.2.0-rc.2`).
 
 ## Pairing and PIN
 

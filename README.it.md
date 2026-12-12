@@ -56,14 +56,24 @@ Il numero di versione è indicato nel tag Git e nel titolo della release, non ne
 
 ## Aggiornamenti e nuove versioni
 
-I file di installazione per Windows e Android vengono generati automaticamente a ogni nuova versione di TabPanel e pubblicati nella pagina [GitHub Releases](https://github.com/feed-88/TabPanel/releases/latest).
+I file di installazione per Windows e Android vengono generati automaticamente quando viene pubblicato un tag di versione e sono disponibili nella pagina [GitHub Releases](https://github.com/feed-88/TabPanel/releases/latest).
 
-Non è necessario compilare manualmente il programma o configurare strumenti sul proprio computer: è sufficiente scaricare i due file dalla release:
+Il tag Git è la fonte di verità per la versione delle release. Il workflow ricava da quel tag le versioni dell'assembly, del file e delle informazioni Windows, oltre a versionName e versionCode Android. Il manifest Android mantenuto nel repository non contiene volutamente numeri di versione fissi.
+
+Le build CI utilizzano una versione distinta con suffisso -ci.N, calcolata a partire dall'ultimo tag e dal numero di esecuzione GitHub Actions: gli APK e gli eseguibili di test sono così distinguibili dalle release.
+
+Per una compilazione locale riproducibile, esegui da Windows lo script PowerShell nella cartella principale:
+
+```powershell
+./build.ps1 -VersionTag v1.2.0
+```
+
+Se ometti -VersionTag, viene utilizzato l'ultimo tag disponibile. Puoi usare -Target Windows o -Target Android per compilare una sola piattaforma. Le build Android utilizzano un keystore debug locale se non è configurato un keystore di firma persistente: gli APK debug sono soltanto per test. Per configurare SDK Android e segreti di firma consulta [CONTRIBUTING.md](CONTRIBUTING.md#firma-delle-release-android).
+
+Per l'utilizzo normale è sufficiente scaricare i due file della release:
 
 - **Windows:** `TabPanel.exe`
 - **Android:** `TabPanel.apk`
-
-La versione è identificata dal tag della release GitHub (per esempio, `v1.2.0-rc.2`).
 
 ## Associazione e PIN
 
