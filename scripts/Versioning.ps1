@@ -4,8 +4,9 @@ function Get-TabPanelVersion {
     param([string]$VersionTag, [ValidateRange(0, 2147483647)][int]$CiRunNumber = 0)
 
     if ([string]::IsNullOrWhiteSpace($VersionTag)) {
-        $VersionTag = git tag --list 'v*' --sort=-version:refname | Select-Object -First 1
+        $availableTags = @(git tag --list 'v*' --sort=-version:refname)
         if ($LASTEXITCODE -ne 0) { throw 'Unable to read Git tags. Fetch tags or pass -VersionTag explicitly.' }
+        if ($availableTags.Count -gt 0) { $VersionTag = $availableTags[0] }
     }
     if ([string]::IsNullOrWhiteSpace($VersionTag)) { throw 'No version tag is available. Fetch a vMAJOR.MINOR.PATCH tag or pass -VersionTag.' }
 
