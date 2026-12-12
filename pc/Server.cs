@@ -38,11 +38,13 @@ sealed class HttpServer
 
     public void Start()
     {
-        _pages["/"] = _pages["/index.html"] = Resource("panel.html");
-        _pages["/control"] = Resource("control.html");
-        _pages["/giochi"] = Resource("games.html");
-        _pages["/impostazioni"] = Resource("settings.html");
-        _pages["/info"] = Resource("info.html");
+        string sidebar = Encoding.UTF8.GetString(Resource("sidebar.html"));
+        byte[] Page(string name) => Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(Resource(name)).Replace("<!-- SIDEBAR -->", sidebar, StringComparison.Ordinal));
+        _pages["/"] = _pages["/index.html"] = Page("panel.html");
+        _pages["/control"] = Page("control.html");
+        _pages["/giochi"] = Page("games.html");
+        _pages["/impostazioni"] = Page("settings.html");
+        _pages["/info"] = Page("info.html");
         _listener = new TcpListener(IPAddress.Any, _port);
         _listener.Start(64);
         new Thread(AcceptLoop) { IsBackground = true, Name = "TabPanel HTTP accept" }.Start();
