@@ -43,7 +43,12 @@ internal static class HttpRequestSecurity
             uri.Query.Length != 0 || uri.Fragment.Length != 0 || uri.Port != port)
             return false;
         host = uri.Host.Trim('[', ']');
-        return host.Length > 0;
+        // The listener is a local service. Accept loopback names and literal IP
+        // addresses (including LAN addresses used by Android), never arbitrary DNS
+        // hostnames: otherwise an attacker-controlled hostname could be same-origin
+        // with its own Origin while resolving to the local machine (DNS rebinding).
+        return host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
+            IPAddress.TryParse(host, out _);
     }
 
     static bool MatchesOrigin(string value, string host, int port)
@@ -60,7 +65,7 @@ internal static class HttpRequestSecurity
         if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) ||
             uri.Scheme != Uri.UriSchemeHttp || uri.UserInfo.Length != 0)
             return false;
-        return uri.Port == port && uri.Host.Equals(host, StringComparison.OrdinalIgnoreCase);
+        return uri.Port == port && uri.Host.Trim('[', ']').Equals(host, StringComparison.OrdinalIgnoreCase);
     }
 
     static bool IsLoopbackHost(string host)
