@@ -78,6 +78,12 @@ sealed class HttpRoutes
             return true;
         }
 
+        if (!HttpRequestSecurity.IsAllowedPost(path, headers, _port))
+        {
+            HttpServer.SendJson(ns, 403, new { error = "forbidden origin or content type" }, close);
+            return true;
+        }
+
         JsonObject? obj;
         try { obj = JsonNode.Parse(body.Length == 0 ? "{}" : Encoding.UTF8.GetString(body)) as JsonObject; }
         catch (JsonException) { obj = null; }
