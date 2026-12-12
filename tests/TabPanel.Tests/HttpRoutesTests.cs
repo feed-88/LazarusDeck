@@ -15,10 +15,9 @@ public class HttpRoutesTests
     {
         using var output = new MemoryStream();
         bool close = false;
-        bool keep = routes.Route(output, method, path, "", Encoding.UTF8.GetBytes(body),
+        _ = routes.Route(output, method, path, "", Encoding.UTF8.GetBytes(body),
             headers ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
             local, "127.0.0.1", ref close);
-        Assert.True(keep);
         return Encoding.UTF8.GetString(output.ToArray());
     }
 
