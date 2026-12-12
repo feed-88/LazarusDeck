@@ -191,7 +191,7 @@ function applyHidden(){
 }
 /* ---------- theme ---------- */
 var TH={dark:{grid:'#2a3442',txt:'#8b98a5'},light:{grid:'#d0d7de',txt:'#57606a'}},theme=lsGet('tp_theme','dark');
-function applyTheme(){var collapsed=document.body.className.indexOf('tp-sidebar-collapsed')>=0;document.body.className=(theme==='light'?'light':'')+(collapsed?' tp-sidebar-collapsed':'');}
+function applyTheme(){var classes=document.body.className.replace(/\s*light/g,'').replace(/\s*tp-sidebar-collapsed/g,'');var collapsed=document.body.className.indexOf('tp-sidebar-collapsed')>=0;document.body.className=classes+(theme==='light'?' light':'')+(collapsed?' tp-sidebar-collapsed':'');}
 applyTheme();applyHidden();
 
 /* ---------- averages / maximums since the last Reset ---------- */
