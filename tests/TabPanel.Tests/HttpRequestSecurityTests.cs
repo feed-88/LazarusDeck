@@ -105,6 +105,8 @@ public class HttpRequestSecurityTests
         Assert.False(HttpRequestSecurity.IsAllowedPost("/api/input",
             Headers("evil.example:8765", "http://evil.example:8765"), Port));
         Assert.False(HttpRequestSecurity.IsAllowedPost("/api/input",
+            Headers("evil.example:8765", "http://localhost:8765"), Port));
+        Assert.False(HttpRequestSecurity.IsAllowedPost("/api/input",
             Headers("localhost:9999", "http://localhost:9999"), Port));
     }
 }
