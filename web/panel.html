@@ -178,10 +178,7 @@ if(sideBtn){
   <div id="tp-connection" class="checking"><span class="dot"></span><span id="tp-connection-label">Verifica connessione</span></div>
   <div id="tp-device">PC: --</div>
   <div id="clock">--:--:--</div>
-  <button class="btn" id="bTheme">Tema</button>
-  <button class="btn" id="bCards">Schede</button>
   <button class="btn" id="bReset">Reset</button>
-  <div id="menu"></div>
   <div id="err"></div>
 </div>
 <div id="sum"></div>
@@ -229,23 +226,9 @@ function applyHidden(){
   var els=document.querySelectorAll('[data-c]'),i;
   for(i=0;i<els.length;i++)els[i].style.display=hidden[els[i].getAttribute('data-c')]?'none':'';
 }
-function drawMenu(){
-  var h='',i;
-  for(i=0;i<CARDS.length;i++)h+='<button class="btn'+(hidden[CARDS[i][0]]?'':' on')+'" data-k="'+CARDS[i][0]+'">'+CARDS[i][1]+'</button>';
-  $('menu').innerHTML=h;
-  var b=$('menu').getElementsByTagName('button');
-  for(i=0;i<b.length;i++)b[i].onclick=function(){
-    var k=this.getAttribute('data-k');if(hidden[k])delete hidden[k];else hidden[k]=1;
-    var a=[],q;for(q in hidden)a.push(q);lsSet('tp_hide',a.join(','));
-    applyHidden();drawMenu();if(last)render(last);
-  };
-}
-$('bCards').onclick=function(){var m=$('menu');m.style.display=m.style.display==='block'?'none':'block';if(m.style.display==='block')drawMenu();};
-
 /* ---------- theme ---------- */
 var TH={dark:{grid:'#2a3442',txt:'#8b98a5'},light:{grid:'#d0d7de',txt:'#57606a'}},theme=lsGet('tp_theme','dark');
 function applyTheme(){var collapsed=document.body.className.indexOf('tp-sidebar-collapsed')>=0;document.body.className=(theme==='light'?'light':'')+(collapsed?' tp-sidebar-collapsed':'');}
-$('bTheme').onclick=function(){theme=theme==='light'?'dark':'light';lsSet('tp_theme',theme);applyTheme();if(last)render(last);};
 applyTheme();applyHidden();
 
 /* ---------- averages / maximums since the last Reset ---------- */
