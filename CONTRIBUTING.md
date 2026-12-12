@@ -36,49 +36,48 @@ Run commands from the repository root unless stated otherwise.
 
 Esegui i comandi dalla cartella principale del repository, salvo diversa indicazione.
 
-### Windows application / Applicazione Windows
+### Reproducible builds / Build riproducibili
 
-Restore dependencies, build Release and publish the self-contained x64 executable:
-
-```powershell
-dotnet restore pc/TabPanel.csproj
-dotnet build pc/TabPanel.csproj --configuration Release --no-restore
-dotnet publish pc/TabPanel.csproj --configuration Release --runtime win-x64 --self-contained true
-```
-
-The publish command creates the Windows output under `pc/bin/Release/net10.0-windows/win-x64/publish/`. The CI workflow validates the presence of `TabPanel.exe`.
-
-Ripristina le dipendenze, compila in Release e pubblica l'eseguibile autonomo x64:
+Use the repository-root build.ps1 script to build one or both applications with version metadata derived from the same Git tag:
 
 ```powershell
-dotnet restore pc/TabPanel.csproj
-dotnet build pc/TabPanel.csproj --configuration Release --no-restore
-dotnet publish pc/TabPanel.csproj --configuration Release --runtime win-x64 --self-contained true
+./build.ps1 -VersionTag v1.2.0
+./build.ps1 -VersionTag v1.2.0 -Target Windows
+./build.ps1 -VersionTag v1.2.0 -Target Android
 ```
 
-L'output viene creato in `pc/bin/Release/net10.0-windows/win-x64/publish/`. Il workflow CI verifica la presenza di `TabPanel.exe`.
+If -VersionTag is omitted, the script uses the latest available v* Git tag. Fetch tags before building a shallow clone. Release tags follow vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-(alpha|beta|rc).N. The shared implementation is in scripts/Versioning.ps1; do not duplicate version calculations in build scripts or workflows.
 
-### Android application / Applicazione Android
+The Windows executable receives the tag's numeric version as Version, AssemblyVersion and FileVersion, and the complete tag version as InformationalVersion. The Android build injects the matching versionCode and versionName into a generated manifest under android/build/; the tracked manifest remains version-neutral.
 
-The Android project is built by the repository script; it does not use Gradle. Install the Android SDK platform and build tools listed above. The script expects a sibling `tabpanel-tools` directory containing `jdk` and `sdk` folders, or the corresponding environment variables (`JAVA_HOME`, `ANDROID_SDK_ROOT` or `ANDROID_HOME`) to be configured.
+For Android, install JDK 17, Android SDK platform android-19 and Android Build Tools 35.0.0. Configure JAVA_HOME and ANDROID_SDK_ROOT (or ANDROID_HOME), or place the tools in the sibling tabpanel-tools/jdk and tabpanel-tools/sdk directories. The script writes android/TabPanel.apk.
 
-For a local build, run:
+Without a configured keystore, Android builds use a local debug key and are suitable only for testing. Never distribute a debug-signed APK as an update to a release-signed installation.
+
+### Android release signing / Firma delle release Android
+
+GitHub Actions requires four repository secrets to sign CI APK artifacts and official releases with the same persistent key:
+
+| Secret | Value |
+|---|---|
+| ANDROID_KEYSTORE_BASE64 | Base64-encoded contents of the release keystore file |
+| ANDROID_KEYSTORE_PASSWORD | Keystore password |
+| ANDROID_KEY_ALIAS | Alias of the signing key |
+| ANDROID_KEY_PASSWORD | Password of the signing key |
+
+Create or use the existing release keystore and keep a secure backup. Do not regenerate it between releases: Android updates must be signed with the same key. Convert the keystore to a single-line Base64 value in PowerShell:
 
 ```powershell
-./android/build.ps1
+[Convert]::ToBase64String([IO.File]::ReadAllBytes('C:\secure\tabpanel-release.keystore')) | Set-Clipboard
 ```
 
-The script writes `android/TabPanel.apk`. Without a configured release keystore it creates/uses a local debug keystore: that APK is for local testing only and must not be distributed as a release. The release workflow uses the repository's configured signing secrets and validates the signed APK.
+In GitHub, open Settings → Secrets and variables → Actions → New repository secret and add the four values above. Never commit the keystore, passwords or Base64 value to the repository. For local release-signed builds, set ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD in the build process environment; otherwise the script deliberately falls back to a debug key.
 
-Il progetto Android viene compilato tramite lo script del repository, senza Gradle. Installa la piattaforma Android SDK e i Build Tools indicati sopra. Lo script si aspetta una cartella `tabpanel-tools` adiacente al repository, contenente le cartelle `jdk` e `sdk`, oppure le corrispondenti variabili d'ambiente (`JAVA_HOME`, `ANDROID_SDK_ROOT` o `ANDROID_HOME`).
+### Build version behavior / Comportamento delle versioni
 
-Per una compilazione locale:
+Release tags are authoritative. The existing Android versionCode layout is preserved: alpha uses suffixes 1–19, beta 21–39, release candidates 41–59, CI snapshots 60–98, and stable releases 99 within each MAJOR.MINOR.PATCH block. CI snapshots after a stable tag target the next patch version; after a prerelease they follow that prerelease's numeric version. The version calculation and boundary checks are shared by local builds and GitHub Actions.
 
-```powershell
-./android/build.ps1
-```
-
-Lo script genera `android/TabPanel.apk`. Se non è configurato un keystore di release, crea/utilizza un keystore debug locale: l'APK è soltanto per test e non deve essere distribuito come release. Il workflow di release utilizza i segreti di firma configurati nel repository e verifica la firma dell'APK.
+I tag di release sono autorevoli. La struttura esistente di Android versionCode resta invariata: alpha usa i suffissi 1–19, beta 21–39, release candidate 41–59, snapshot CI 60–98 e release stabili 99 all'interno di ogni blocco MAJOR.MINOR.PATCH. Dopo un tag stabile le snapshot CI passano alla patch successiva; dopo una prerelease seguono la relativa versione numerica. Calcolo e controlli dei limiti sono condivisi tra build locali e GitHub Actions.
 
 ## Tests / Test
 
@@ -88,7 +87,7 @@ Run the existing .NET unit-test project on Windows:
 dotnet test tests/TabPanel.Tests/TabPanel.Tests.csproj --configuration Release
 ```
 
-The CI workflow runs this test command after building the Windows application. The Android workflow currently builds and validates the APK; it does not define an Android unit-test suite. Do not report Android unit tests as available unless such tests are added.
+The CI workflow runs this test command and the PowerShell versioning regression checks in tests/Versioning.Tests.ps1. The Android workflow currently builds and validates the APK; it does not define an Android unit-test suite. Do not report Android unit tests as available unless such tests are added.
 
 Esegui il progetto di test .NET esistente su Windows:
 
@@ -96,7 +95,7 @@ Esegui il progetto di test .NET esistente su Windows:
 dotnet test tests/TabPanel.Tests/TabPanel.Tests.csproj --configuration Release
 ```
 
-Il workflow CI esegue questo comando dopo la compilazione dell'applicazione Windows. Il workflow Android attualmente compila e verifica l'APK; non definisce una suite di unit test Android. Non indicare test unitari Android come disponibili finché non saranno introdotti.
+Il workflow CI esegue questo comando e i controlli di regressione PowerShell sul versionamento definiti in tests/Versioning.Tests.ps1. Il workflow Android attualmente compila e verifica l'APK; non definisce una suite di unit test Android. Non indicare test unitari Android come disponibili finché non saranno introdotti.
 
 ## Commits and pull requests / Commit e Pull Request
 
