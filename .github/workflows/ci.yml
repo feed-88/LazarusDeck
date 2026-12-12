@@ -56,8 +56,10 @@ jobs:
     name: Build and validate Android APK
     runs-on: windows-latest
     steps:
-      - name: Checkout source
+      - name: Checkout source and tags
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Set up Java
         uses: actions/setup-java@v5
@@ -73,12 +75,87 @@ jobs:
       - name: Install Android 19 platform and build tools
         run: sdkmanager "platforms;android-19" "build-tools;35.0.0"
 
-      - name: Build APK
+      - name: Calculate CI Android version
+        id: android-version
         shell: pwsh
-        run: ./android/build.ps1
+        env:
+          CI_RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = git tag --list 'v*' --sort=-version:refname | Select-Object -First 1
+          if ([string]::IsNullOrWhiteSpace($tag) -or $tag -notmatch '^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(alpha|beta|rc)\.(0|[1-9]\d*))?$') {
+            throw "Cannot derive the CI APK version from the latest version tag: '$tag'."
+          }
 
-      - name: Validate APK package, contents and signature
+          $major = [int]$Matches[1]
+          $minor = [int]$Matches[2]
+          $patch = [int]$Matches[3]
+          $channel = $Matches[4]
+
+          # CI snapshots follow the latest prerelease. After a stable release,
+          # they target the next patch version. Suffixes 60-98 are reserved
+          # for CI snapshots; stable releases use suffix 99.
+          if (-not $channel) { $patch++ }
+          $suffix = 60 + ([int]$env:CI_RUN_NUMBER % 39)
+          $version = "$major.$minor.$patch"
+          $versionName = "$version-ci.$env:CI_RUN_NUMBER"
+          $versionCode = ($major * 1000000 + $minor * 1000 + $patch) * 100 + $suffix
+
+          if ($minor -gt 999 -or $patch -gt 999 -or $major -gt 20 -or $versionCode -gt 2100000000) {
+            throw 'Calculated CI Android version exceeds the supported versionCode range.'
+          }
+
+          "version_name=$versionName" >> $env:GITHUB_OUTPUT
+          "version_code=$versionCode" >> $env:GITHUB_OUTPUT
+          Write-Host "Building CI APK $versionName (versionCode $versionCode)"
+
+      - name: Prepare persistent Android signing key
         shell: pwsh
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $requiredSecrets = @('ANDROID_KEYSTORE_BASE64', 'ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD')
+          foreach ($name in $requiredSecrets) {
+            if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) {
+              throw "Android release signing is not configured. Add the repository secret '$name'; CI will not create a debug-signed distributable APK."
+            }
+          }
+          $path = Join-Path $env:RUNNER_TEMP 'tabpanel-release.keystore'
+          [IO.File]::WriteAllBytes($path, [Convert]::FromBase64String($env:ANDROID_KEYSTORE_BASE64))
+          "ANDROID_KEYSTORE_PATH=$path" >> $env:GITHUB_ENV
+
+      - name: Set Android version in manifest
+        shell: pwsh
+        env:
+          ANDROID_VERSION_CODE: ${{ steps.android-version.outputs.version_code }}
+          ANDROID_VERSION_NAME: ${{ steps.android-version.outputs.version_name }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $manifest = 'android/AndroidManifest.xml'
+          $xml = Get-Content $manifest -Raw
+          $xml = [regex]::Replace($xml, 'android:versionCode="\d+"', "android:versionCode=`"$env:ANDROID_VERSION_CODE`"")
+          $xml = [regex]::Replace($xml, 'android:versionName="[^"]+"', "android:versionName=`"$env:ANDROID_VERSION_NAME`"")
+          Set-Content -Path $manifest -Value $xml -Encoding utf8
+
+      - name: Build APK with persistent release signature
+        shell: pwsh
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./android/build.ps1
+          if ($LASTEXITCODE) { throw 'Android build failed.' }
+
+      - name: Validate APK package, version, contents and release signature
+        shell: pwsh
+        env:
+          EXPECTED_VERSION_CODE: ${{ steps.android-version.outputs.version_code }}
+          EXPECTED_VERSION_NAME: ${{ steps.android-version.outputs.version_name }}
         run: |
           $ErrorActionPreference = 'Stop'
           $apk = Join-Path $PWD 'android/TabPanel.apk'
@@ -101,8 +178,12 @@ jobs:
           if ($badgingText -notmatch "package: name='it\.local\.tabpanel'") {
             throw 'Unexpected or missing Android package name'
           }
-          if ($badgingText -notmatch "versionCode='2'") { throw 'Unexpected Android versionCode' }
-          if ($badgingText -notmatch "versionName='1\.1'") { throw 'Unexpected Android versionName' }
+          if ($badgingText -notmatch "versionCode='$env:EXPECTED_VERSION_CODE'") {
+            throw "Unexpected Android versionCode; expected $env:EXPECTED_VERSION_CODE"
+          }
+          if ($badgingText -notmatch "versionName='$([regex]::Escape($env:EXPECTED_VERSION_NAME))'") {
+            throw "Unexpected Android versionName; expected $env:EXPECTED_VERSION_NAME"
+          }
           if ($badgingText -notmatch "sdkVersion:'19'") { throw 'Unexpected or missing minSdkVersion' }
 
           $entries = & (Join-Path $env:JAVA_HOME 'bin/jar.exe') tf $apk
@@ -115,10 +196,14 @@ jobs:
           & $zipalign -c -v 4 $apk
           if ($LASTEXITCODE -ne 0) { throw 'APK zip alignment check failed' }
 
-          & $apksigner verify --verbose --print-certs $apk
+          $signature = & $apksigner verify --verbose --print-certs $apk
           if ($LASTEXITCODE -ne 0) { throw 'APK signature verification failed' }
-
-          Write-Host "APK validation passed: $apk"
+          $signatureText = $signature -join "`n"
+          if ($signatureText -notmatch 'Signer #1 certificate SHA-256 digest:') {
+            throw 'APK does not expose the expected release signer certificate.'
+          }
+          Write-Host $signatureText
+          Write-Host "Release-signed APK validation passed: $apk"
 
       - name: Upload validated APK
         uses: actions/upload-artifact@v6
