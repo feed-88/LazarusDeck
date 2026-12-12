@@ -13,7 +13,7 @@ static class Program
     {
         int port = args.Length > 0 && int.TryParse(args[0], out var p) ? p : 8765;
 
-        using var mutex = new Mutex(true, @"Local\\TabPanelAgent", out bool first);
+        using var mutex = new Mutex(true, @"Local\TabPanelAgent", out bool first);
         if (!first)
         {
             MessageBox.Show("TabPanel è già in esecuzione: cerca l'icona vicino all'orologio.", "TabPanel",
@@ -43,7 +43,7 @@ static class Program
 
 sealed class TrayContext : ApplicationContext
 {
-    const string RunKey = @"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+    const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     const string RunName = "TabPanel";
 
     readonly int _port;
