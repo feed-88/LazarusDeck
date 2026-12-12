@@ -63,6 +63,7 @@ sealed class TrayContext : ApplicationContext
         var menu = new ContextMenuStrip();
         menu.Items.Add(new ToolStripMenuItem("Apri pannello nel browser", null, (_, _) => OpenPanel()));
         menu.Items.Add(new ToolStripMenuItem("Mostra PIN e indirizzi", null, (_, _) => ShowInfo()));
+        menu.Items.Add(new ToolStripMenuItem("Crea nuovo PIN", null, (_, _) => RegeneratePin()));
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(_autostart);
         menu.Items.Add(new ToolStripSeparator());
@@ -104,6 +105,20 @@ sealed class TrayContext : ApplicationContext
         MessageBox.Show(
             $"Sul tablet (stessa rete Wi-Fi) apri:\n{addr}\n\nPIN per il controllo da tablet:  {Remote.GetPin()}\nDispositivi già associati: {Remote.PairedCount()}",
             "TabPanel", MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    void RegeneratePin()
+    {
+        var confirm = MessageBox.Show(
+            "Vuoi creare un nuovo PIN? Tutti i dispositivi attualmente associati verranno scollegati e dovranno essere associati di nuovo.",
+            "TabPanel - Nuovo PIN", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+            MessageBoxDefaultButton.Button2);
+        if (confirm != DialogResult.Yes) return;
+
+        string pin = Remote.RegeneratePin();
+        MessageBox.Show(
+            $"Nuovo PIN:  {pin}\n\nI dispositivi associati sono stati scollegati. Inserisci il nuovo PIN su ciascun tablet per associarlo di nuovo.",
+            "TabPanel - PIN aggiornato", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     static bool AutostartEnabled()
