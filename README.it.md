@@ -6,6 +6,8 @@ Trasforma un tablet Android (anche datato, da Android 4.4) o una Android TV in u
 
 [**Scarica l'ultima versione**](https://github.com/feed-88/TabPanel/releases/latest) · [Segnala un problema](https://github.com/feed-88/TabPanel/issues) · [Licenza MIT](LICENSE)
 
+**Linee guida del progetto:** [Contribuire](CONTRIBUTING.md) · [Politica di sicurezza](SECURITY.md) · [Codice di condotta](CODE_OF_CONDUCT.md)
+
 ## Funzionalità
 
 - **Monitoraggio in tempo reale** — CPU (anche per singolo core), GPU, RAM, rete, attività e spazio dei dischi. Visualizza valori attuali, medie, massimi e grafici degli ultimi cinque minuti.
