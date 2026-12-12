@@ -14,6 +14,7 @@ function Get-TabPanelVersion {
 
     $major = [int]$Matches[1]; $minor = [int]$Matches[2]; $patch = [int]$Matches[3]
     $channel = $Matches[4]; $sequence = if ($Matches[5]) { [int]$Matches[5] } else { 0 }
+    if ($channel -and ($sequence -lt 1 -or $sequence -gt 19)) { throw 'Pre-release sequence must be between 1 and 19 for alpha, beta, and rc.' }
     if ($major -gt 20 -or $minor -gt 999 -or $patch -gt 999) { throw 'Version components exceed the supported Android versionCode range.' }
     if ($major -gt 65534 -or $minor -gt 65534 -or $patch -gt 65534) { throw 'Version components exceed the .NET assembly version range.' }
 

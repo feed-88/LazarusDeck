@@ -54,7 +54,9 @@ For Android, install JDK 17, Android SDK platform android-19 and Android Build T
 
 Without a configured keystore, Android builds use a local debug key and are suitable only for testing. Never distribute a debug-signed APK as an update to a release-signed installation.
 
-### Android release signing / Firma delle release Android
+### Android release signing
+
+### Firma delle release Android
 
 GitHub Actions requires four repository secrets to sign CI APK artifacts and official releases with the same persistent key:
 
