@@ -25,6 +25,7 @@ Questo documento definisce le regole di sviluppo per mantenere TabPanel affidabi
 - Preserve per-installation device identity and token revocation behavior. Any change to pairing, PIN handling, token lifetime or rate limiting requires security review and documentation.
 - Keep browser-origin protections and the narrowly scoped native Android pairing flow intentional and covered by tests.
 - The local HTTP connection is not encrypted. Never describe it as encrypted, safe on public Wi-Fi, or suitable for direct Internet exposure.
+- Bind HTTP and UDP discovery to loopback and selected private IPv4 LAN addresses; do not use wildcard binds. Exclude tunnel and commonly identifiable VPN/virtual adapters, and refresh bindings after network-address changes. Adapter-name checks are heuristic: do not claim that every third-party VPN driver can be identified if it presents itself as a physical Ethernet/Wi-Fi adapter.
 - Do not log PINs, authentication tokens, signing secrets or other credentials. Never commit secrets, keystores or generated credentials.
 
 - Considerare non attendibili tutti i dati ricevuti dalla rete. Validare metodi HTTP, percorsi, header, origini, content type e payload nel punto di ingresso appropriato.
@@ -32,6 +33,7 @@ Questo documento definisce le regole di sviluppo per mantenere TabPanel affidabi
 - Preservare identità dei dispositivi per installazione e revoca dei token. Ogni modifica a pairing, gestione PIN, durata dei token o rate limiting richiede una revisione di sicurezza e l'aggiornamento della documentazione.
 - Mantenere intenzionali le protezioni sull'origine del browser e il flusso circoscritto di pairing nativo Android, coprendoli con test.
 - La connessione HTTP locale non è cifrata. Non descriverla mai come cifrata, sicura su Wi-Fi pubblici o adatta all'esposizione diretta su Internet.
+- Associare HTTP e discovery UDP a loopback e agli indirizzi IPv4 privati LAN selezionati; non utilizzare bind wildcard. Escludere tunnel e schede VPN/virtuali identificabili e aggiornare i bind dopo i cambi di indirizzo di rete. I controlli sui nomi delle schede sono euristici: non dichiarare che ogni driver VPN di terze parti sia identificabile se si presenta come una scheda Ethernet/Wi-Fi fisica.
 - Non registrare nei log PIN, token di autenticazione, segreti di firma o altre credenziali. Non inserire nel repository segreti, keystore o credenziali generate.
 
 ## 3. Compatibility and user experience / Compatibilità ed esperienza utente
