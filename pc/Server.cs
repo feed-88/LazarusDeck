@@ -17,7 +17,7 @@ sealed class HttpServer
 
     readonly int _port;
     readonly SemaphoreSlim _clients = new(MaxConcurrentClients, MaxConcurrentClients);
-    TcpListener? _listener;
+    readonly List<TcpListener> _listeners = new();
     readonly Dictionary<string, byte[]> _pages = new();
     readonly HttpRoutes _routes;
 
@@ -45,19 +45,30 @@ sealed class HttpServer
         _pages["/giochi"] = Page("games.html");
         _pages["/impostazioni"] = Page("settings.html");
         _pages["/info"] = Page("info.html");
-        _listener = new TcpListener(IPAddress.Any, _port);
-        _listener.Start(64);
-        new Thread(AcceptLoop) { IsBackground = true, Name = "TabPanel HTTP accept" }.Start();
+        foreach (var address in LanNetwork.GetHttpBindAddresses())
+        {
+            try
+            {
+                var listener = new TcpListener(address, _port);
+                listener.Start(64);
+                _listeners.Add(listener);
+                new Thread(() => AcceptLoop(listener)) { IsBackground = true, Name = "TabPanel HTTP accept" }.Start();
+            }
+            catch (SocketException) { }
+        }
+
+        if (_listeners.Count == 0)
+            throw new SocketException((int)SocketError.AddressNotAvailable);
     }
 
-    void AcceptLoop()
+    void AcceptLoop(TcpListener listener)
     {
         while (true)
         {
             TcpClient? client = null;
             try
             {
-                client = _listener!.AcceptTcpClient();
+                client = listener.AcceptTcpClient();
                 if (!_clients.Wait(0))
                 {
                     try
