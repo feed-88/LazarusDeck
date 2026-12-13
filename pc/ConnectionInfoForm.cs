@@ -97,7 +97,7 @@ sealed class ConnectionInfoForm : Form
         var pinTable = CreateCardTable();
         pinTable.ColumnCount = 2;
         pinTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        pinTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
+        pinTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170));
         _pinValue = new Label
         {
             AutoSize = true,
@@ -115,7 +115,7 @@ sealed class ConnectionInfoForm : Form
         var devicesTable = CreateCardTable();
         devicesTable.ColumnCount = 2;
         devicesTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        devicesTable.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        devicesTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 220));
         devicesTable.Controls.Add(new Label
         {
             Text = "Dispositivi associati",
@@ -184,6 +184,7 @@ sealed class ConnectionInfoForm : Form
 
     static TableLayoutPanel CreateCardTable() => new()
     {
+        Width = 526,
         AutoSize = true,
         AutoSizeMode = AutoSizeMode.GrowAndShrink,
         Dock = DockStyle.Top,
@@ -233,6 +234,7 @@ sealed class ConnectionInfoForm : Form
         {
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Width = 526,
             Dock = DockStyle.Top,
             ColumnCount = 1,
             RowCount = 2,
@@ -263,6 +265,7 @@ sealed class ConnectionInfoForm : Form
         _addresses.Controls.Clear();
         _addresses.RowStyles.Clear();
         _addresses.RowCount = 0;
+        _addresses.Width = 526;
         _addresses.ColumnCount = 2;
         _addresses.ColumnStyles.Clear();
         _addresses.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
@@ -299,7 +302,7 @@ sealed class ConnectionInfoForm : Form
         _addresses.ResumeLayout();
         string pin = Remote.GetPin();
         _pinValue.Text = pin.Length == 6 ? $"{pin[..3]} {pin[3..]}" : pin;
-        _deviceCount.Text = $"{Remote.PairedCount()} dispositivi associati";
+        _deviceCount.Text = Remote.PairedCount().ToString();
     }
 
     void RegeneratePin(object? sender, EventArgs e)
