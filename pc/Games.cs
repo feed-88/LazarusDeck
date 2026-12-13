@@ -131,34 +131,68 @@ static class Games
     }
 
     // ------------------------------------------------------------ Epic
+    // Epic has used both the legacy ProgramData manifest folder and the newer
+    // per-user import-scan manifest folder (Epic Games Launcher / EGLv2).
+    internal static Game? ParseEpicManifest(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        var r = doc.RootElement;
+        string S(string k) => r.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
+        bool B(string k) => r.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.True;
+
+        string app = S("AppName"), main = S("MainGameAppName"), name = S("DisplayName");
+        string loc = S("InstallLocation"), exe = S("LaunchExecutable");
+        if (app.Length == 0 || name.Length == 0 || loc.Length == 0 || B("bIsIncompleteInstall")) return null;
+        if (main.Length > 0 && main != app) return null; // add-on, not a game
+
+        string? exePath = null;
+        if (exe.Length > 0 && !Path.IsPathRooted(exe))
+        {
+            string root = Path.GetFullPath(loc);
+            string candidate = Path.GetFullPath(Path.Combine(root, exe));
+            string prefix = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            if (candidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                exePath = candidate;
+        }
+
+        string ns = S("CatalogNamespace"), item = S("CatalogItemId");
+        string? uri = ns.Length > 0 && item.Length > 0
+            ? $"com.epicgames.launcher://apps/{Uri.EscapeDataString(ns)}%3A{Uri.EscapeDataString(item)}%3A{Uri.EscapeDataString(app)}?action=launch&silent=true" : null;
+        if (uri == null && exePath == null) return null;
+
+        return new Game("epic:" + app, name, "epic", exePath != null ? "icon" : "none",
+            null, exePath, uri, loc);
+    }
+
     static IEnumerable<Game> ScanEpic()
     {
-        string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+        string programData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
             "Epic", "EpicGamesLauncher", "Data", "Manifests");
-        if (!Directory.Exists(dir)) yield break;
-        foreach (var f in Directory.EnumerateFiles(dir, "*.item"))
+        string localData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "com.epicgames.eglv2", "import-scan", "v1-items");
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string dir in new[] { programData, localData }.Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            Game? g = null;
-            try
+            if (!Directory.Exists(dir)) continue;
+            IEnumerable<string> files;
+            try { files = Directory.EnumerateFiles(dir, "*.item").ToArray(); }
+            catch { continue; }
+
+            foreach (string f in files)
             {
-                using var doc = JsonDocument.Parse(File.ReadAllText(f));
-                var r = doc.RootElement;
-                string S(string k) => r.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
-                bool B(string k) => r.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.True;
-                string app = S("AppName"), main = S("MainGameAppName"), name = S("DisplayName");
-                if (app.Length == 0 || name.Length == 0 || B("bIsIncompleteInstall")) continue;
-                if (main.Length > 0 && main != app) continue;  // add-on, not a game
-                string loc = S("InstallLocation"), exe = S("LaunchExecutable");
-                string? exePath = exe.Length > 0 && loc.Length > 0 ? Path.Combine(loc, exe) : null;
-                if (exePath != null && !File.Exists(exePath)) exePath = null;
-                string ns = S("CatalogNamespace"), item = S("CatalogItemId");
-                string? uri = ns.Length > 0 && item.Length > 0
-                    ? $"com.epicgames.launcher://apps/{ns}%3A{item}%3A{app}?action=launch&silent=true" : null;
-                if (uri == null && exePath == null) continue;
-                g = new Game("epic:" + app, name, "epic", exePath != null ? "icon" : "none", null, exePath, uri, loc);
+                Game? game = null;
+                try
+                {
+                    game = ParseEpicManifest(File.ReadAllText(f));
+                    if (game == null || !Directory.Exists(game.WorkDir)) continue;
+                    if (game.Exe != null && !File.Exists(game.Exe)) game = game with { Exe = null, Art = "none" };
+                    if (game.LaunchUri == null && game.Exe == null) continue;
+                }
+                catch { continue; }
+
+                if (seen.Add(game.Id)) yield return game;
             }
-            catch { }
-            if (g != null) yield return g;
         }
     }
 
