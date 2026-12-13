@@ -9,7 +9,7 @@ namespace TabPanel.Tests;
 public class LanNetworkTests
 {
     [Theory]
-    [InlineData(NetworkInterfaceType.Ethernet, OperationalStatus.Up, "Ethernet", true)]
+    [InlineData(NetworkInterfaceType.Ethernet, OperationalStatus.Up, "192.168.1.20", true)]
     [InlineData(NetworkInterfaceType.Wireless80211, OperationalStatus.Up, "192.168.1.20", true)]
     [InlineData(NetworkInterfaceType.Ethernet, OperationalStatus.Up, "10.8.0.2", true)]
     [InlineData(NetworkInterfaceType.Ethernet, OperationalStatus.Up, "172.16.0.2", true)]
