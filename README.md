@@ -90,6 +90,7 @@ Failed PIN attempts are rate-limited per device and also by source address to ma
 ## Network and security
 
 - TabPanel uses **unencrypted HTTP** on the local network. Use it only on a trusted network; pairing and CSRF protections do not encrypt LAN traffic.
+- The Windows agent binds HTTP and UDP discovery to loopback and selected private IPv4 LAN addresses instead of listening on every network interface. Common tunnel, VPN and virtual adapters are excluded; the listeners are refreshed when Windows reports an address change.
 - Remote control and game launching require a valid device pairing and token.
 - PIN attempts are rate-limited: repeated failures trigger temporary throttling per device and per source address.
 - Browser-based POST requests are checked for same-origin context and JSON content. The native Android pairing request has a narrowly scoped exception because it does not send browser Origin/Referer headers; it still requires the PIN and is rate-limited.
@@ -98,7 +99,7 @@ Failed PIN attempts are rate-limited per device and also by source address to ma
 - Regenerating the PIN revokes existing device tokens. Pair trusted devices again using the new PIN.
 - The Android app can launch only games discovered by the installed-game scan; it does not accept arbitrary commands or paths.
 
-**Important:** do not expose TabPanel directly to the internet or use it on an untrusted network. HTTP traffic on the LAN is not encrypted, so use a trusted network.
+**Important:** do not expose TabPanel directly to the internet or use it on an untrusted network. HTTP traffic on the LAN is not encrypted, so use a trusted network. Interface selection uses Windows adapter type, private IPv4 ranges and adapter-name heuristics; a third-party VPN driver that disguises itself as a physical Ethernet/Wi-Fi adapter may not be identifiable by these checks.
 
 ## Tests and development
 
