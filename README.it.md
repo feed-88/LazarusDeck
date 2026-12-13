@@ -111,7 +111,7 @@ Per le istruzioni di compilazione, i comandi di test, la firma Android e le line
 
 - Windows non consente il controllo remoto delle finestre avviate come amministratore, della schermata di blocco o delle richieste UAC.
 - I giochi vengono avviati nella sessione Windows attualmente aperta; non possono partire se il PC è bloccato.
-- Il rilevamento dei giochi Epic Games potrebbe non funzionare dopo modifiche al launcher Epic Games.
+- Il rilevamento Epic legge i manifest del launcher sia nella posizione tradizionale sia nella nuova cartella locale EGLv2; modifiche future al formato dei manifest potrebbero richiedere aggiornamenti.
 - TabPanel non è un sistema di streaming del desktop o dei giochi. Per lo streaming puoi valutare strumenti come Sunshine e Moonlight.
 
 ## Licenza
