@@ -12,7 +12,7 @@ Trasforma un tablet Android (anche datato, da Android 4.4) o una Android TV in u
 
 - **Monitoraggio in tempo reale** — CPU (anche per singolo core), GPU, RAM, rete, attività e spazio dei dischi. Visualizza valori attuali, medie, massimi e grafici degli ultimi cinque minuti.
 - **Controllo remoto** — touchpad multitouch, tastiera con layout italiano, tasti multimediali, opzioni per puntatore e scorrimento e scorciatoie.
-- **Avvio dei giochi** — rileva i giochi installati tramite Steam, Epic Games e GOG; permette di consultare una libreria visuale con copertine e ricerca e avviare i giochi sul PC con un tocco.
+- **Avvio dei giochi** — rileva i giochi installati tramite Steam (incluse librerie su più dischi), Epic Games, EA app e GOG; permette di consultare una libreria visuale con copertine e ricerca e avviare i giochi sul PC con un tocco.
 - **Stato della connessione** — una barra superiore condivisa mostra se il dispositivo Android è connesso al PC e, quando disponibile, il nome del computer.
 - **Navigazione personalizzabile** — puoi ridurre il menu laterale alla sola visualizzazione delle icone oppure nasconderlo sugli schermi più piccoli. La preferenza viene memorizzata.
 - **Impostazioni e Info** — scegli il tema chiaro o scuro, configura la visibilità delle schede del Pannello e consulta le informazioni sull'app, lo sviluppatore, il repository GitHub e la versione installata.
@@ -111,7 +111,7 @@ Per le istruzioni di compilazione, i comandi di test, la firma Android e le line
 
 - Windows non consente il controllo remoto delle finestre avviate come amministratore, della schermata di blocco o delle richieste UAC.
 - I giochi vengono avviati nella sessione Windows attualmente aperta; non possono partire se il PC è bloccato.
-- Il rilevamento Epic legge i manifest del launcher sia nella posizione tradizionale sia nella nuova cartella locale EGLv2; modifiche future al formato dei manifest potrebbero richiedere aggiornamenti.
+- Il rilevamento dei giochi dipende dai manifest e dalle registrazioni locali dei launcher: modifiche future ai relativi formati potrebbero richiedere aggiornamenti.
 - TabPanel non è un sistema di streaming del desktop o dei giochi. Per lo streaming puoi valutare strumenti come Sunshine e Moonlight.
 
 ## Licenza
