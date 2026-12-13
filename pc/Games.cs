@@ -7,10 +7,10 @@ using Microsoft.Win32;
 
 namespace TabPanel;
 
-/// <summary>An installed game found in the Steam or Epic library.</summary>
+/// <summary>An installed game discovered through a supported launcher.</summary>
 sealed record Game(string Id, string Name, string Src, string Art, string? CoverFile, string? Exe, string? LaunchUri, string? WorkDir, string? Args = null);
 
-/// <summary>Finds installed games (Steam, Epic) and starts them. Only games found by the scan can be started:
+/// <summary>Finds installed games (Steam, Epic, EA app and GOG) and starts them. Only games found by the scan can be started:
 /// the client sends an id, never a path or a command.</summary>
 static class Games
 {
@@ -43,17 +43,47 @@ static class Games
         var list = new List<Game>();
         try { list.AddRange(ScanSteam()); } catch { }
         try { list.AddRange(ScanEpic()); } catch { }
+        try { list.AddRange(ScanEa()); } catch { }
         try { list.AddRange(ScanGog()); } catch { }
         return list.OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
     }
 
     // ------------------------------------------------------------ Steam
-    static string? SteamPath()
+    static IEnumerable<string> SteamPaths()
     {
-        string? p = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Valve\Steam", "SteamPath", null) as string;
-        p ??= Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath", null) as string;
-        p = p?.Replace('/', '\\');
-        return p != null && Directory.Exists(p) ? p : null;
+        var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        void Add(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return;
+            string path = value.Trim().Replace('/', '\\');
+            try
+            {
+                path = Path.GetFullPath(path);
+                if (Directory.Exists(path)) paths.Add(path);
+            }
+            catch { }
+        }
+
+        try
+        {
+            using var user = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");
+            Add(user?.GetValue("SteamPath") as string);
+            Add(user?.GetValue("InstallPath") as string);
+        }
+        catch { }
+
+        foreach (var view in new[] { RegistryView.Registry32, RegistryView.Registry64 })
+        {
+            try
+            {
+                using var root = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view);
+                using var key = root.OpenSubKey(@"SOFTWARE\Valve\Steam");
+                Add(key?.GetValue("InstallPath") as string);
+                Add(key?.GetValue("SteamPath") as string);
+            }
+            catch { }
+        }
+        return paths;
     }
 
     // Parse library paths independently from the registry and filesystem so the VDF handling can be tested.
@@ -77,38 +107,44 @@ static class Games
 
     static IEnumerable<Game> ScanSteam()
     {
-        string? steam = SteamPath();
-        if (steam == null) yield break;
-        var libs = new List<string> { steam };
-        string vdf = Path.Combine(steam, "steamapps", "libraryfolders.vdf");
-        if (File.Exists(vdf))
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string steam in SteamPaths())
         {
-            try { libs.AddRange(ParseSteamLibraryPaths(File.ReadAllText(vdf))); }
-            catch { }
-        }
-        var seen = new HashSet<string>();
-        foreach (var lib in libs.Distinct(StringComparer.OrdinalIgnoreCase))
-        {
-            string apps = Path.Combine(lib, "steamapps");
-            if (!Directory.Exists(apps)) continue;
-            foreach (var f in Directory.EnumerateFiles(apps, "appmanifest_*.acf"))
+            var libs = new List<string> { steam };
+            string vdf = Path.Combine(steam, "steamapps", "libraryfolders.vdf");
+            if (File.Exists(vdf))
             {
-                string txt;
-                try { txt = File.ReadAllText(f); } catch { continue; }
-                var id = Regex.Match(txt, "\"appid\"\\s+\"(\\d+)\"");
-                var name = Regex.Match(txt, "\"name\"\\s+\"([^\"]*)\"");
-                var flags = Regex.Match(txt, "\"StateFlags\"\\s+\"(\\d+)\"");
-                var installDir = Regex.Match(txt, "\"installdir\"\\s+\"([^\"]+)\"");
-                if (!id.Success || !name.Success || !installDir.Success) continue;
-                if (flags.Success && (!long.TryParse(flags.Groups[1].Value, out long state) || (state & 4) == 0)) continue; // not fully installed
-                if (SteamTools.IsMatch(name.Groups[1].Value)) continue;
-                string installedPath = Path.Combine(apps, "common", installDir.Groups[1].Value);
-                if (!Directory.Exists(installedPath)) continue;
-                string appid = id.Groups[1].Value;
-                if (!seen.Add(appid)) continue;
-                string? cover = SteamCover(steam, appid);
-                yield return new Game("steam:" + appid, name.Groups[1].Value, "steam", cover != null ? "img" : "none",
-                    cover, null, "steam://rungameid/" + appid, null);
+                try { libs.AddRange(ParseSteamLibraryPaths(File.ReadAllText(vdf))); }
+                catch { }
+            }
+
+            foreach (var lib in libs.Distinct(StringComparer.OrdinalIgnoreCase))
+            {
+                string apps = Path.Combine(lib, "steamapps");
+                if (!Directory.Exists(apps)) continue;
+                IEnumerable<string> manifests;
+                try { manifests = Directory.EnumerateFiles(apps, "appmanifest_*.acf").ToArray(); }
+                catch { continue; }
+
+                foreach (var f in manifests)
+                {
+                    string txt;
+                    try { txt = File.ReadAllText(f); } catch { continue; }
+                    var id = Regex.Match(txt, "\"appid\"\\s+\"(\\d+)\"");
+                    var name = Regex.Match(txt, "\"name\"\\s+\"([^\"]*)\"");
+                    var flags = Regex.Match(txt, "\"StateFlags\"\\s+\"(\\d+)\"");
+                    var installDir = Regex.Match(txt, "\"installdir\"\\s+\"([^\"]+)\"");
+                    if (!id.Success || !name.Success || !installDir.Success) continue;
+                    if (flags.Success && (!long.TryParse(flags.Groups[1].Value, out long state) || (state & 4) == 0)) continue;
+                    if (SteamTools.IsMatch(name.Groups[1].Value)) continue;
+                    string installedPath = Path.Combine(apps, "common", installDir.Groups[1].Value);
+                    if (!Directory.Exists(installedPath)) continue;
+                    string appid = id.Groups[1].Value;
+                    if (!seen.Add(appid)) continue;
+                    string? cover = SteamCover(steam, appid);
+                    yield return new Game("steam:" + appid, name.Groups[1].Value, "steam", cover != null ? "img" : "none",
+                        cover, null, "steam://rungameid/" + appid, null);
+                }
             }
         }
     }
@@ -131,34 +167,151 @@ static class Games
     }
 
     // ------------------------------------------------------------ Epic
+    // Epic has used both the legacy ProgramData manifest folder and the newer
+    // per-user import-scan manifest folder (Epic Games Launcher / EGLv2).
+    internal static Game? ParseEpicManifest(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        var r = doc.RootElement;
+        string S(string k) => r.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
+        bool B(string k) => r.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.True;
+
+        string app = S("AppName"), main = S("MainGameAppName"), name = S("DisplayName");
+        string loc = S("InstallLocation"), exe = S("LaunchExecutable");
+        if (app.Length == 0 || name.Length == 0 || loc.Length == 0 || B("bIsIncompleteInstall")) return null;
+        if (main.Length > 0 && main != app) return null; // add-on, not a game
+
+        string? exePath = null;
+        if (exe.Length > 0 && !Path.IsPathRooted(exe))
+        {
+            string root = Path.GetFullPath(loc);
+            string candidate = Path.GetFullPath(Path.Combine(root, exe));
+            string prefix = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            if (candidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                exePath = candidate;
+        }
+
+        string ns = S("CatalogNamespace"), item = S("CatalogItemId");
+        string? uri = ns.Length > 0 && item.Length > 0
+            ? $"com.epicgames.launcher://apps/{Uri.EscapeDataString(ns)}%3A{Uri.EscapeDataString(item)}%3A{Uri.EscapeDataString(app)}?action=launch&silent=true" : null;
+        if (uri == null && exePath == null) return null;
+
+        return new Game("epic:" + app, name, "epic", exePath != null ? "icon" : "none",
+            null, exePath, uri, loc);
+    }
+
     static IEnumerable<Game> ScanEpic()
     {
-        string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+        string programData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
             "Epic", "EpicGamesLauncher", "Data", "Manifests");
-        if (!Directory.Exists(dir)) yield break;
-        foreach (var f in Directory.EnumerateFiles(dir, "*.item"))
+        string localData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "com.epicgames.eglv2", "import-scan", "v1-items");
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (string dir in new[] { programData, localData }.Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            Game? g = null;
+            if (!Directory.Exists(dir)) continue;
+            IEnumerable<string> files;
+            try { files = Directory.EnumerateFiles(dir, "*.item").ToArray(); }
+            catch { continue; }
+
+            foreach (string f in files)
+            {
+                Game? game = null;
+                try
+                {
+                    game = ParseEpicManifest(File.ReadAllText(f));
+                    if (game == null || !Directory.Exists(game.WorkDir)) continue;
+                    if (game.Exe != null && !File.Exists(game.Exe)) game = game with { Exe = null, Art = "none" };
+                    if (game.LaunchUri == null && game.Exe == null) continue;
+                }
+                catch { continue; }
+
+                if (seen.Add(game.Id)) yield return game;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------ EA app
+    // EA/Origin records installed products under machine registry keys. The install
+    // directory comes from each record, never from an assumed default games folder.
+    internal static Game? ParseEaRegistryGame(string keyName, string? displayName,
+        string? installDir, string? executable)
+    {
+        string name = string.IsNullOrWhiteSpace(displayName) ? keyName.Trim() : displayName.Trim();
+        string location = (installDir ?? "").Trim().Trim('"');
+        if (name.Length == 0 || location.Length == 0 || !Path.IsPathRooted(location)) return null;
+
+        string? exePath = null;
+        if (!string.IsNullOrWhiteSpace(executable))
+        {
+            string exe = executable.Trim().Trim('"');
             try
             {
-                using var doc = JsonDocument.Parse(File.ReadAllText(f));
-                var r = doc.RootElement;
-                string S(string k) => r.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
-                bool B(string k) => r.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.True;
-                string app = S("AppName"), main = S("MainGameAppName"), name = S("DisplayName");
-                if (app.Length == 0 || name.Length == 0 || B("bIsIncompleteInstall")) continue;
-                if (main.Length > 0 && main != app) continue;  // add-on, not a game
-                string loc = S("InstallLocation"), exe = S("LaunchExecutable");
-                string? exePath = exe.Length > 0 && loc.Length > 0 ? Path.Combine(loc, exe) : null;
-                if (exePath != null && !File.Exists(exePath)) exePath = null;
-                string ns = S("CatalogNamespace"), item = S("CatalogItemId");
-                string? uri = ns.Length > 0 && item.Length > 0
-                    ? $"com.epicgames.launcher://apps/{ns}%3A{item}%3A{app}?action=launch&silent=true" : null;
-                if (uri == null && exePath == null) continue;
-                g = new Game("epic:" + app, name, "epic", exePath != null ? "icon" : "none", null, exePath, uri, loc);
+                string root = Path.GetFullPath(location);
+                string candidate = Path.IsPathRooted(exe) ? Path.GetFullPath(exe) : Path.GetFullPath(Path.Combine(root, exe));
+                string prefix = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                if (candidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) && candidate.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                    exePath = candidate;
             }
             catch { }
-            if (g != null) yield return g;
+        }
+
+        string? uri = Regex.IsMatch(keyName, @"^\d+$")
+            ? "origin2://game/launch?offerIds=" + Uri.EscapeDataString(keyName)
+            : null;
+        if (uri == null && exePath == null) return null;
+        return new Game("ea:" + keyName, name, "ea", exePath != null ? "icon" : "none",
+            null, exePath, uri, location);
+    }
+
+    static IEnumerable<Game> ScanEa()
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var view in new[] { RegistryView.Registry32, RegistryView.Registry64 })
+        {
+            RegistryKey? baseKey = null;
+            try { baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view); }
+            catch { continue; }
+            using (baseKey)
+            {
+                foreach (string subKey in new[] { @"SOFTWARE\Origin Games", @"SOFTWARE\EA Games" })
+                {
+                    RegistryKey? games = null;
+                    try { games = baseKey.OpenSubKey(subKey); }
+                    catch { continue; }
+                    using (games)
+                    {
+                        if (games == null) continue;
+                        string[] ids;
+                        try { ids = games.GetSubKeyNames(); } catch { continue; }
+                        foreach (string id in ids)
+                        {
+                            Game? game = null;
+                            try
+                            {
+                                using var entry = games.OpenSubKey(id);
+                                if (entry == null) continue;
+                                string? Read(params string[] names)
+                                {
+                                    foreach (string n in names)
+                                        if (entry.GetValue(n) is string value && !string.IsNullOrWhiteSpace(value)) return value;
+                                    return null;
+                                }
+                                string? install = Read("Install Dir", "InstallDir", "InstallPath", "InstallLocation", "Path");
+                                string? name = Read("DisplayName", "GameName", "Title");
+                                string? exe = Read("EXEPath", "Executable", "GameExecutable", "LaunchExecutable");
+                                game = ParseEaRegistryGame(id, name, install, exe);
+                                if (game != null && !Directory.Exists(game.WorkDir)) game = null;
+                                if (game?.Exe != null && !File.Exists(game.Exe)) game = game with { Exe = null, Art = "none" };
+                                if (game?.LaunchUri == null && game?.Exe == null) game = null;
+                            }
+                            catch { game = null; }
+                            if (game != null && seen.Add(game.Id)) yield return game;
+                        }
+                    }
+                }
+            }
         }
     }
 
