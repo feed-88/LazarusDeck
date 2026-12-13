@@ -21,7 +21,7 @@ public sealed class EaRegistryParsingTests
     [Fact]
     public void UsesExplicitExecutableForNonNumericEaRegistryEntries()
     {
-        var game = Games.ParseEaRegistryGame("MyGame", "My Game", @"D:\Games\MyGame", "bin\MyGame.exe");
+        var game = Games.ParseEaRegistryGame("MyGame", "My Game", @"D:\Games\MyGame", @"bin\MyGame.exe");
 
         Assert.NotNull(game);
         Assert.Equal(Path.Combine(@"D:\Games\MyGame", "bin", "MyGame.exe"), game.Exe);
