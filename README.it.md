@@ -90,6 +90,7 @@ I tentativi PIN errati sono limitati sia per dispositivo sia per indirizzo sorge
 ## Rete e sicurezza
 
 - TabPanel utilizza **HTTP non cifrato** sulla rete locale. Usalo soltanto su una rete fidata: l'associazione e le protezioni CSRF non cifrano il traffico LAN.
+- L'agente Windows associa il server HTTP e la discovery UDP a loopback e agli indirizzi IPv4 privati selezionati, invece di ascoltare su tutte le interfacce. Le comuni schede tunnel, VPN e virtuali vengono escluse; i listener vengono aggiornati quando Windows segnala un cambio di indirizzo.
 - Il controllo remoto e l'avvio dei giochi richiedono un'associazione valida e il relativo token del dispositivo.
 - I tentativi PIN sono soggetti a limitazione: ripetuti errori attivano un blocco temporaneo per dispositivo e per indirizzo sorgente.
 - Le richieste POST provenienti dal browser vengono controllate per verificare l'origine e il contenuto JSON. La richiesta di associazione nativa Android ha un'eccezione circoscritta perché non invia gli header browser Origin/Referer; continua comunque a richiedere il PIN ed è soggetta al rate limiting.
@@ -98,7 +99,7 @@ I tentativi PIN errati sono limitati sia per dispositivo sia per indirizzo sorge
 - La rigenerazione del PIN revoca i token esistenti. Associa nuovamente soltanto dispositivi fidati usando il nuovo PIN.
 - L'app Android può avviare soltanto i giochi individuati dalla scansione: non accetta comandi o percorsi arbitrari.
 
-**Importante:** non esporre direttamente TabPanel a Internet e non utilizzarlo su reti non fidate. Il traffico HTTP sulla rete locale non è cifrato.
+**Importante:** non esporre direttamente TabPanel a Internet e non utilizzarlo su reti non fidate. Il traffico HTTP sulla rete locale non è cifrato. La selezione delle interfacce utilizza il tipo di scheda Windows, gli intervalli IPv4 privati e controlli sui nomi delle schede: un driver VPN di terze parti che si presenti come una normale scheda Ethernet/Wi-Fi potrebbe non essere riconosciuto.
 
 ## Test e sviluppo
 
