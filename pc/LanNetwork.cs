@@ -13,7 +13,11 @@ internal static class LanNetwork
     internal static IReadOnlyList<IPAddress> GetLanAddresses()
     {
         var result = new List<IPAddress>();
-        foreach (var adapter in NetworkInterface.GetAllNetworkInterfaces())
+        NetworkInterface[] adapters;
+        try { adapters = NetworkInterface.GetAllNetworkInterfaces(); }
+        catch (NetworkInformationException) { return result; }
+
+        foreach (var adapter in adapters)
         {
             if (adapter.NetworkInterfaceType is not (NetworkInterfaceType.Ethernet or NetworkInterfaceType.Wireless80211) ||
                 adapter.OperationalStatus != OperationalStatus.Up)
