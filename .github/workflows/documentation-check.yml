@@ -1,0 +1,115 @@
+name: Documentation checks
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  documentation-check:
+    name: Validate bilingual documentation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Validate README files and documentation decision
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          def fail(message):
+              print(f"::error::{message}")
+              sys.exit(1)
+
+          english_path = Path("README.md")
+          italian_path = Path("README.it.md")
+          if not english_path.is_file() or not italian_path.is_file():
+              fail("Both README.md and README.it.md must exist.")
+
+          english = english_path.read_text(encoding="utf-8")
+          italian = italian_path.read_text(encoding="utf-8")
+
+          if "[Italiano](README.it.md)" not in english:
+              fail("README.md must link to README.it.md.")
+          if "[English](README.md)" not in italian:
+              fail("README.it.md must link back to README.md.")
+
+          required_english = [
+              "## Features",
+              "## How it works",
+              "## Download and install",
+              "## Network and security",
+              "## Known limitations",
+          ]
+          required_italian = [
+              "## Funzionalità",
+              "## Come funziona",
+              "## Download e installazione",
+              "## Rete e sicurezza",
+              "## Limitazioni note",
+          ]
+
+          for heading in required_english:
+              if heading not in english:
+                  fail(f"Required English README section is missing: {heading}")
+          for heading in required_italian:
+              if heading not in italian:
+                  fail(f"Required Italian README section is missing: {heading}")
+
+          if os.environ.get("EVENT_NAME") != "pull_request":
+              print("README structure and bilingual links validated. PR decision check skipped for manual run.")
+              sys.exit(0)
+
+          body = os.environ.get("PR_BODY", "")
+          updated = bool(re.search(r"(?im)^\s*-\s*\[x\]\s*\*\*README updated\*\*", body))
+          not_needed = bool(re.search(r"(?im)^\s*-\s*\[x\]\s*\*\*No README update needed\*\*", body))
+
+          if updated == not_needed:
+              fail("Select exactly one Documentation impact option in the PR description.")
+
+          reason_match = re.search(r"(?im)^\s*\*\*Reason:\*\*\s*(.+?)\s*$", body)
+          if not_needed and (
+              not reason_match
+              or not reason_match.group(1).strip()
+              or reason_match.group(1).strip().startswith("<")
+          ):
+              fail("Explain why no README update is needed in the PR description.")
+
+          base_sha = os.environ.get("BASE_SHA", "")
+          if not base_sha:
+              fail("Could not determine the pull request base commit.")
+
+          changed = set(subprocess.check_output(
+              ["git", "diff", "--name-only", f"{base_sha}...HEAD"],
+              text=True
+          ).splitlines())
+
+          if updated:
+              required_files = {"README.md", "README.it.md"}
+              missing = sorted(required_files - changed)
+              if missing:
+                  fail("README updated was selected, but these files are missing from the PR: " + ", ".join(missing))
+
+          print("Documentation checks passed.")
+          PY
