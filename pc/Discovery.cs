@@ -1,39 +1,75 @@
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
 
 namespace TabPanel;
 
-/// <summary>Answers the tablet's UDP broadcast "TABPANEL?" with this PC's name and HTTP port.</summary>
+/// <summary>Answers UDP discovery requests on eligible private LAN interfaces.</summary>
 static class Discovery
 {
     public const int Port = 8766;
+    static readonly object Sync = new();
+    static readonly List<Socket> Sockets = new();
+    static byte[] _reply = [];
 
     public static void Start(int httpPort)
     {
-        new Thread(() =>
+        _reply = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(
+            new { app = "tabpanel", name = Environment.MachineName, port = httpPort }));
+        Rebind();
+        NetworkChange.NetworkAddressChanged += (_, _) => Rebind();
+    }
+
+    static void Rebind()
+    {
+        var next = new List<Socket>();
+        foreach (var address in LanNetwork.GetLanAddresses())
         {
-            Socket sock;
             try
             {
-                sock = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
-                sock.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
-                sock.Bind(new IPEndPoint(IPAddress.Any, Port));
+                var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+                socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
+                socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.Broadcast, true);
+                socket.Bind(new IPEndPoint(address, Port));
+                next.Add(socket);
             }
-            catch { return; }  // port busy: discovery is optional
-            var reply = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new { app = "tabpanel", name = Environment.MachineName, port = httpPort }));
-            var buf = new byte[256];
-            while (true)
+            catch (SocketException) { }
+        }
+
+        lock (Sync)
+        {
+            foreach (var previous in Sockets)
+                try { previous.Dispose(); } catch { }
+            Sockets.Clear();
+            Sockets.AddRange(next);
+        }
+
+        foreach (var socket in next)
+            new Thread(() => ReceiveLoop(socket))
+                { IsBackground = true, Name = "TabPanel UDP discovery" }.Start();
+    }
+
+    static void ReceiveLoop(Socket socket)
+    {
+        var buffer = new byte[256];
+        while (true)
+        {
+            try
             {
-                try
-                {
-                    EndPoint from = new IPEndPoint(IPAddress.Any, 0);
-                    int n = sock.ReceiveFrom(buf, ref from);
-                    if (Encoding.UTF8.GetString(buf, 0, n).Trim() == "TABPANEL?") sock.SendTo(reply, from);
-                }
-                catch { Thread.Sleep(1000); }
+                EndPoint from = new IPEndPoint(IPAddress.Any, 0);
+                int count = socket.ReceiveFrom(buffer, ref from);
+                if (Encoding.UTF8.GetString(buffer, 0, count).Trim() == "TABPANEL?")
+                    socket.SendTo(_reply, from);
             }
-        }) { IsBackground = true }.Start();
+            catch (ObjectDisposedException) { return; }
+            catch (SocketException)
+            {
+                if (!socket.IsBound) return;
+                Thread.Sleep(250);
+            }
+            catch { Thread.Sleep(1000); }
+        }
     }
 }

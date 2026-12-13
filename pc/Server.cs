@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using System.Net.NetworkInformation;
 using System.Reflection;
 using System.Text;
 
@@ -17,7 +18,8 @@ sealed class HttpServer
 
     readonly int _port;
     readonly SemaphoreSlim _clients = new(MaxConcurrentClients, MaxConcurrentClients);
-    TcpListener? _listener;
+    readonly object _listenerLock = new();
+    List<TcpListener> _listeners = new();
     readonly Dictionary<string, byte[]> _pages = new();
     readonly HttpRoutes _routes;
 
@@ -45,19 +47,47 @@ sealed class HttpServer
         _pages["/giochi"] = Page("games.html");
         _pages["/impostazioni"] = Page("settings.html");
         _pages["/info"] = Page("info.html");
-        _listener = new TcpListener(IPAddress.Any, _port);
-        _listener.Start(64);
-        new Thread(AcceptLoop) { IsBackground = true, Name = "TabPanel HTTP accept" }.Start();
+        RebindListeners();
+        if (_listeners.Count == 0)
+            throw new SocketException((int)SocketError.AddressNotAvailable);
+        NetworkChange.NetworkAddressChanged += OnNetworkAddressChanged;
     }
 
-    void AcceptLoop()
+    void OnNetworkAddressChanged(object? sender, EventArgs e) => RebindListeners();
+
+    void RebindListeners()
+    {
+        var next = new List<TcpListener>();
+        foreach (var address in LanNetwork.GetHttpBindAddresses())
+        {
+            try
+            {
+                var listener = new TcpListener(address, _port);
+                listener.Start(64);
+                next.Add(listener);
+            }
+            catch (SocketException) { }
+        }
+
+        lock (_listenerLock)
+        {
+            foreach (var previous in _listeners)
+                try { previous.Stop(); } catch { }
+            _listeners = next;
+        }
+
+        foreach (var listener in next)
+            new Thread(() => AcceptLoop(listener)) { IsBackground = true, Name = "TabPanel HTTP accept" }.Start();
+    }
+
+    void AcceptLoop(TcpListener listener)
     {
         while (true)
         {
             TcpClient? client = null;
             try
             {
-                client = _listener!.AcceptTcpClient();
+                client = listener.AcceptTcpClient();
                 if (!_clients.Wait(0))
                 {
                     try
@@ -81,6 +111,13 @@ sealed class HttpServer
                     _clients.Release();
                 }
             }
+            catch (SocketException)
+            {
+                client?.Dispose();
+                if (!listener.Server.IsBound) return;
+                Thread.Sleep(100);
+            }
+            catch (ObjectDisposedException) { client?.Dispose(); return; }
             catch
             {
                 client?.Dispose();

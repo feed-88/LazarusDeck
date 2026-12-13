@@ -85,9 +85,8 @@ sealed class TrayContext : ApplicationContext
     {
         try
         {
-            return Dns.GetHostEntry(Dns.GetHostName()).AddressList
-                .Where(a => a.AddressFamily == AddressFamily.InterNetwork && !IPAddress.IsLoopback(a))
-                .Select(a => a.ToString()).Distinct().OrderBy(x => x).ToList();
+            return LanNetwork.GetLanAddresses()
+                .Select(a => a.ToString()).ToList();
         }
         catch { return new List<string>(); }
     }
