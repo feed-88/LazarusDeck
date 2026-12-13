@@ -41,7 +41,10 @@ sealed class HttpServer
     public void Start()
     {
         string sidebar = Encoding.UTF8.GetString(Resource("sidebar.html"));
-        byte[] Page(string name) => Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(Resource(name)).Replace("<!-- SIDEBAR -->", sidebar, StringComparison.Ordinal));
+        string sharedStyles = Encoding.UTF8.GetString(Resource("shared.css"));
+        byte[] Page(string name) => Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(Resource(name))
+            .Replace("<!-- SIDEBAR -->", sidebar, StringComparison.Ordinal)
+            .Replace("<!-- TP_SHARED_STYLES -->", "<style id=\"tp-shared-styles\">" + sharedStyles + "</style>", StringComparison.Ordinal));
         _pages["/"] = _pages["/index.html"] = Page("panel.html");
         _pages["/control"] = Page("control.html");
         _pages["/giochi"] = Page("games.html");
