@@ -287,6 +287,7 @@ static class Games
                         try { ids = games.GetSubKeyNames(); } catch { continue; }
                         foreach (string id in ids)
                         {
+                            Game? game = null;
                             try
                             {
                                 using var entry = games.OpenSubKey(id);
@@ -300,13 +301,13 @@ static class Games
                                 string? install = Read("Install Dir", "InstallDir", "InstallPath", "InstallLocation", "Path");
                                 string? name = Read("DisplayName", "GameName", "Title");
                                 string? exe = Read("EXEPath", "Executable", "GameExecutable", "LaunchExecutable");
-                                Game? game = ParseEaRegistryGame(id, name, install, exe);
-                                if (game == null || !Directory.Exists(game.WorkDir)) continue;
-                                if (game.Exe != null && !File.Exists(game.Exe)) game = game with { Exe = null, Art = "none" };
-                                if (game.LaunchUri == null && game.Exe == null) continue;
-                                if (seen.Add(game.Id)) yield return game;
+                                game = ParseEaRegistryGame(id, name, install, exe);
+                                if (game != null && !Directory.Exists(game.WorkDir)) game = null;
+                                if (game?.Exe != null && !File.Exists(game.Exe)) game = game with { Exe = null, Art = "none" };
+                                if (game?.LaunchUri == null && game?.Exe == null) game = null;
                             }
-                            catch { }
+                            catch { game = null; }
+                            if (game != null && seen.Add(game.Id)) yield return game;
                         }
                     }
                 }
