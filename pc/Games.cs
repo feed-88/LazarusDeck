@@ -294,7 +294,7 @@ static class Games
 
             // DiPManifest syntax: [HKEY_LOCAL_MACHINE\\SOFTWARE\\Vendor\\Game\\Install Dir]Game.exe
             var match = Regex.Match(filePath,
-                @"^\\[HKEY_LOCAL_MACHINE\\\\SOFTWARE\\\\[^\\]]+\\\\Install Dir\\]([^\\\\/]+(?:[\\\\/][^\\\\/]+)*)$",
+                @"^\\[HKEY_LOCAL_MACHINE\\\\SOFTWARE\\\\.+\\\\Install Dir\\]([^\\/]+(?:[\\/][^\\/]+)*)$",
                 RegexOptions.IgnoreCase);
             if (!match.Success) return null;
 
