@@ -62,7 +62,7 @@ static class Games
         var paths = new List<string>();
         foreach (Match m in Regex.Matches(vdf, "\"path\"\\s+\"((?:\\\\.|[^\"])*)\""))
         {
-            string path = Regex.Unescape(m.Groups[1].Value).Replace('/', '\\\\').Trim();
+            string path = Regex.Unescape(m.Groups[1].Value).Replace('/', '\\').Trim();
             if (path.Length == 0) continue;
             try
             {
