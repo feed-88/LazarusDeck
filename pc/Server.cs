@@ -48,6 +48,8 @@ sealed class HttpServer
         _pages["/impostazioni"] = Page("settings.html");
         _pages["/info"] = Page("info.html");
         RebindListeners();
+        if (_listeners.Count == 0)
+            throw new SocketException((int)SocketError.AddressNotAvailable);
         NetworkChange.NetworkAddressChanged += OnNetworkAddressChanged;
     }
 
