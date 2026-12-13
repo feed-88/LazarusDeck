@@ -9,7 +9,7 @@ h1{font-size:30px;margin:9px 0 8px} .lead{color:#929eae;font-size:15px;line-heig
 .card{background:#141b24;border:1px solid #263243;border-radius:13px;padding:22px;margin:16px 0;max-width:760px}
 .card h2{font-size:18px;margin:0 0 8px}.muted{color:#929eae;font-size:13px;line-height:1.6}
 .choice{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}.choice button,.linkbtn{border:1px solid #344256;background:#202b39;color:#e6edf3;border-radius:9px;padding:12px 17px;font-size:14px;cursor:pointer;text-decoration:none}
-.choice button.active{border-color:#58a6ff;background:#123d79}.choice label{display:flex;align-items:center;gap:7px;border:1px solid #344256;background:#202b39;color:#e6edf3;border-radius:9px;padding:10px 12px;font-size:14px}.choice input{accent-color:#58a6ff}body.light .choice label{background:#f3f5f8;color:#20242b;border-color:#cbd3dd}.status{margin-top:14px;color:#4bd18b;font-size:13px;min-height:18px}
+.choice button.active{border-color:#58a6ff;background:#123d79}.choice label{display:flex;align-items:center;gap:7px;border:1px solid #344256;background:#202b39;color:#e6edf3;border-radius:9px;padding:10px 12px;font-size:14px}.choice input{accent-color:#58a6ff;cursor:pointer;pointer-events:auto;opacity:1}.choice label{cursor:pointer;pointer-events:auto}body.light .choice label{background:#f3f5f8;color:#20242b;border-color:#cbd3dd}.status{margin-top:14px;color:#4bd18b;font-size:13px;min-height:18px}
 .row{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid #263243}.row:last-child{border-bottom:0}.value{color:#aab7c8;text-align:right;overflow-wrap:anywhere}
 a{color:#65b8ff}
 body.light{background:#eef1f5;color:#20242b}body.light #tp-sidebar{background:#f7f9fc;border-color:#d6dfe9;color:#20242b}body.light .tp-link{color:#596575}body.light .tp-link.active{background:#dcecff;color:#174b87}body.light .tp-link .ico{color:#64758a}
@@ -38,6 +38,91 @@ body.light{background-color:#eef2f7!important;background-image:radial-gradient(e
 <label><input type="checkbox" data-card="dsk"> Spazio dischi</label>
 </div><div class="status" id="cards-saved" aria-live="polite"></div></section>
 <section class="card"><h2>Menu laterale</h2><p class="muted">Puoi ridurre il menu usando il controllo in basso a sinistra. La preferenza viene mantenuta tra le pagine.</p></section></main>
-<script>(function(){var d=document.getElementById('dark'),l=document.getElementById('light'),msg=document.getElementById('saved');function apply(t){try{localStorage.setItem('tp_theme',t);}catch(e){}document.body.className=document.body.className.replace(/\s*light/g,'');if(t==='light')document.body.className+=' light';d.className=t==='dark'?'active':'';l.className=t==='light'?'active':'';msg.textContent='Tema '+(t==='light'?'chiaro':'scuro')+' salvato.';}var current='dark';try{current=localStorage.getItem('tp_theme')||'dark';}catch(e){}apply(current);d.onclick=function(){apply('dark');};l.onclick=function(){apply('light');};
-var hidden={};try{var raw=localStorage.getItem('tp_hide')||'';var parts=raw?raw.split(','):[];for(var i=0;i<parts.length;i++)hidden[parts[i]]=1;}catch(e){}
-var boxes=document.querySelectorAll('#card-options input[data-card]');for(var j=0;j<boxes.length;j++){(function(box){var key=box.getAttribute('data-card');box.checked=!hidden[key];box.onchange=function(){if(box.checked)delete hidden[key];else hidden[key]=1;var out=[];for(var k in hidden)if(hidden.hasOwnProperty(k))out.push(k);try{localStorage.setItem('tp_hide',out.join(','));}catch(e){}document.getElementById('cards-saved').textContent='Preferenze delle schede salvate.';};})(boxes[j]);}</script></body></html>
+<script>
+(function(){
+  var dark=document.getElementById('dark');
+  var light=document.getElementById('light');
+  var themeStatus=document.getElementById('saved');
+  var cardsStatus=document.getElementById('cards-saved');
+  var boxes=document.querySelectorAll('#card-options input[data-card]');
+  var cardKeys=['sum','cpu','cor','gpu','ram','net','dio','dsk'];
+
+  function getValue(key,fallback){
+    try { var value=localStorage.getItem(key); return value===null?fallback:value; }
+    catch(e){ return fallback; }
+  }
+  function setValue(key,value){
+    try { localStorage.setItem(key,value); return true; }
+    catch(e){ return false; }
+  }
+  function setBodyTheme(value){
+    var names=document.body.className.split(/\s+/),result=[],i;
+    for(i=0;i<names.length;i++) if(names[i]&&names[i]!=='light') result.push(names[i]);
+    if(value==='light') result.push('light');
+    document.body.className=result.join(' ');
+  }
+  function applyTheme(value,save){
+    value=value==='light'?'light':'dark';
+    setBodyTheme(value);
+    dark.className=value==='dark'?'active':'';
+    light.className=value==='light'?'active':'';
+    dark.setAttribute('aria-pressed',value==='dark'?'true':'false');
+    light.setAttribute('aria-pressed',value==='light'?'true':'false');
+    if(save!==false){
+      var stored=setValue('tp_theme',value);
+      themeStatus.textContent='Tema '+(value==='light'?'chiaro':'scuro')+
+        (stored?' salvato.':' applicato; salvataggio non disponibile.');
+    }
+  }
+  function readHidden(){
+    var hidden={},raw=getValue('tp_hide',''),parts=raw?raw.split(','):[];
+    for(var i=0;i<parts.length;i++) if(parts[i]) hidden[parts[i]]=true;
+    return hidden;
+  }
+  function saveHidden(hidden){
+    var values=[],i;
+    for(i=0;i<cardKeys.length;i++) if(hidden[cardKeys[i]]) values.push(cardKeys[i]);
+    return setValue('tp_hide',values.join(','));
+  }
+  function syncCheckboxes(){
+    var hidden=readHidden(),i,key;
+    for(i=0;i<boxes.length;i++){
+      key=boxes[i].getAttribute('data-card');
+      boxes[i].disabled=false;
+      boxes[i].checked=!hidden[key];
+      boxes[i].setAttribute('aria-label','Mostra '+key+' nella dashboard');
+    }
+  }
+  function onCardChange(box){
+    var hidden=readHidden(),key=box.getAttribute('data-card');
+    if(box.checked) delete hidden[key]; else hidden[key]=true;
+    var stored=saveHidden(hidden);
+    cardsStatus.textContent=stored?'Preferenze della dashboard salvate.':
+      'Preferenza applicata, ma il salvataggio non è disponibile.';
+  }
+
+  dark.onclick=function(){applyTheme('dark',true);};
+  light.onclick=function(){applyTheme('light',true);};
+  for(var i=0;i<boxes.length;i++){
+    boxes[i].onchange=(function(box){return function(){onCardChange(box);};})(boxes[i]);
+  }
+
+  applyTheme(getValue('tp_theme','dark'),false);
+  themeStatus.textContent='Tema attuale: '+(getValue('tp_theme','dark')==='light'?'chiaro':'scuro')+'.';
+  syncCheckboxes();
+
+  if(window.addEventListener){
+    window.addEventListener('storage',function(event){
+      if(!event.key||event.key==='tp_theme'){
+        var value=getValue('tp_theme','dark');
+        setBodyTheme(value);
+        dark.className=value==='dark'?'active':'';
+        light.className=value==='light'?'active':'';
+        dark.setAttribute('aria-pressed',value==='dark'?'true':'false');
+        light.setAttribute('aria-pressed',value==='light'?'true':'false');
+      }
+      if(!event.key||event.key==='tp_hide') syncCheckboxes();
+    },false);
+  }
+})();
+</script></body></html>
