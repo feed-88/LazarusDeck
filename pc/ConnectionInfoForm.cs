@@ -14,10 +14,11 @@ sealed class ConnectionInfoForm : Form
     readonly Label _status;
     readonly TableLayoutPanel _addresses;
 
-    static readonly Color Accent = Color.FromArgb(35, 91, 150);
-    static readonly Color HeaderBackground = Color.FromArgb(27, 55, 86);
-    static readonly Color CardBorder = Color.FromArgb(218, 225, 233);
-    static readonly Color PageBackground = Color.FromArgb(242, 245, 249);
+    static readonly Color Blue = Color.FromArgb(17, 91, 174);
+    static readonly Color DeepBlue = Color.FromArgb(10, 54, 112);
+    static readonly Color Page = Color.FromArgb(244, 247, 252);
+    static readonly Color Border = Color.FromArgb(211, 222, 237);
+    static readonly Color TextColor = Color.FromArgb(18, 42, 78);
 
     public ConnectionInfoForm(int port)
     {
@@ -29,10 +30,10 @@ sealed class ConnectionInfoForm : Form
         MaximizeBox = false;
         MinimizeBox = false;
         ShowInTaskbar = false;
-        ClientSize = new Size(520, 500);
-        MinimumSize = new Size(520, 500);
-        Font = new Font("Segoe UI", 9f);
-        BackColor = PageBackground;
+        ClientSize = new Size(700, 690);
+        MinimumSize = new Size(700, 690);
+        Font = new Font("Segoe UI", 10f);
+        BackColor = Page;
 
         _content = new FlowLayoutPanel
         {
@@ -40,106 +41,138 @@ sealed class ConnectionInfoForm : Form
             FlowDirection = FlowDirection.TopDown,
             WrapContents = false,
             AutoScroll = true,
-            Padding = new Padding(18, 16, 18, 14),
-            BackColor = PageBackground,
+            Padding = new Padding(22, 20, 22, 18),
+            BackColor = Page,
         };
 
         var header = new Panel
         {
-            Width = 470,
-            Height = 72,
-            BackColor = HeaderBackground,
-            Margin = new Padding(0, 0, 0, 12),
+            Width = 640,
+            Height = 112,
+            BackColor = DeepBlue,
+            Margin = new Padding(0, 0, 0, 18),
         };
+        var logo = new Label
+        {
+            Text = "T",
+            TextAlign = ContentAlignment.MiddleCenter,
+            Location = new Point(18, 20),
+            Size = new Size(66, 66),
+            BackColor = Blue,
+            ForeColor = Color.White,
+            Font = new Font("Segoe UI",  thirty: 30f, FontStyle.Bold),
+        };
+        header.Controls.Add(logo);
         header.Controls.Add(new Label
         {
             Text = "TabPanel",
             AutoSize = true,
-            Location = new Point(14, 9),
-            Font = new Font("Segoe UI", 17f, FontStyle.Bold),
+            Location = new Point(102, 18),
+            Font = new Font("Segoe UI", 27f, FontStyle.Bold),
             ForeColor = Color.White,
         });
         header.Controls.Add(new Label
         {
-            Text = "Connessione alla rete locale",
+            Text = "Connessione attiva e PIN disponibile",
             AutoSize = true,
-            Location = new Point(16, 42),
-            Font = new Font("Segoe UI", 9f),
-            ForeColor = Color.FromArgb(218, 229, 241),
+            Location = new Point(104, 67),
+            Font = new Font("Segoe UI", 12f),
+            ForeColor = Color.FromArgb(225, 237, 252),
         });
+        var connected = new Label
+        {
+            Text = "●  Connesso",
+            AutoSize = true,
+            Anchor = AnchorStyles.Top | AnchorStyles.Right,
+            Location = new Point(492, 40),
+            Font = new Font("Segoe UI", 14f, FontStyle.Bold),
+            ForeColor = Color.FromArgb(112, 235, 161),
+        };
+        header.Controls.Add(connected);
         _content.Controls.Add(header);
 
         _addresses = CreateCardTable();
-        AddCard("INDIRIZZO DEL PC", _addresses);
+        AddCard("INDIRIZZO PC", "▣", _addresses, 88);
 
         var pinTable = CreateCardTable();
         pinTable.ColumnCount = 2;
         pinTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        pinTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100));
+        pinTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150));
         _pinValue = new Label
         {
             AutoSize = true,
-            Font = new Font("Consolas", 24f, FontStyle.Bold),
-            ForeColor = HeaderBackground,
+            Font = new Font("Consolas", 38f, FontStyle.Bold),
+            ForeColor = TextColor,
             Anchor = AnchorStyles.Left,
-            Margin = new Padding(0, 2, 0, 2),
+            Margin = new Padding(0, 0, 0, 0),
         };
-        var copyPin = CreateButton("Copia PIN", 92);
-        copyPin.Click += (_, _) => CopyToClipboard(Remote.GetPin(), "PIN copiato.");
+        var copyPin = CreateButton("▢  Copia PIN", 142, true);
+        copyPin.Click += (_, _) => CopyToClipboard(Remote.GetPin(), "PIN copiato negli appunti.");
         pinTable.Controls.Add(_pinValue, 0, 0);
         pinTable.Controls.Add(copyPin, 1, 0);
-        AddCard("PIN DI ASSOCIAZIONE", pinTable);
+        AddCard("PIN DI ACCESSO", "▣", pinTable, 112, true);
 
         var devicesTable = CreateCardTable();
-        var devicesLabel = new Label
-        {
-            Text = "Dispositivi associati",
-            AutoSize = true,
-            Anchor = AnchorStyles.Left,
-            Margin = new Padding(0, 3, 0, 3),
-        };
-        _deviceCount = new Label
-        {
-            AutoSize = true,
-            Font = new Font("Segoe UI", 11f, FontStyle.Bold),
-            ForeColor = Accent,
-            Anchor = AnchorStyles.Right,
-            Margin = new Padding(0, 3, 0, 3),
-        };
         devicesTable.ColumnCount = 2;
         devicesTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         devicesTable.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        devicesTable.Controls.Add(devicesLabel, 0, 0);
-        devicesTable.Controls.Add(_deviceCount, 1, 0);
-        AddCard("DISPOSITIVI", devicesTable);
-
-        _status = new Label
+        devicesTable.Controls.Add(new Label
+        {
+            Text = "Dispositivi associati",
+            AutoSize = true,
+            ForeColor = TextColor,
+            Font = new Font("Segoe UI", 13f),
+            Anchor = AnchorStyles.Left,
+            Margin = new Padding(0, 4, 0, 4),
+        }, 0, 0);
+        _deviceCount = new Label
         {
             AutoSize = true,
-            MaximumSize = new Size(460, 0),
-            ForeColor = SystemColors.GrayText,
-            Margin = new Padding(2, 0, 2, 6),
+            Font = new Font("Segoe UI", 16f, FontStyle.Bold),
+            ForeColor = Blue,
+            Anchor = AnchorStyles.Right,
+            Margin = new Padding(0, 4, 0, 4),
         };
-        _content.Controls.Add(_status);
+        devicesTable.Controls.Add(_deviceCount, 1, 0);
+        AddCard("DISPOSITIVI", "●", devicesTable, 76);
+
+        var info = new Panel
+        {
+            Width = 640,
+            Height = 52,
+            BackColor = Color.FromArgb(225, 239, 255),
+            Margin = new Padding(0, 2, 0, 18),
+            Padding = new Padding(14, 0, 12, 0),
+        };
+        _status = new Label
+        {
+            AutoSize = false,
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft,
+            ForeColor = DeepBlue,
+            Font = new Font("Segoe UI", 10.5f),
+            Text = "ⓘ  Questa connessione può essere condivisa con altri dispositivi.",
+        };
+        info.Controls.Add(_status);
+        _content.Controls.Add(info);
 
         var actions = new FlowLayoutPanel
         {
             AutoSize = true,
             FlowDirection = FlowDirection.RightToLeft,
             WrapContents = false,
-            Width = 470,
-            Margin = new Padding(0, 2, 0, 0),
+            Width = 640,
+            Margin = new Padding(0, 0, 0, 0),
         };
-
-        var close = CreateButton("Chiudi", 82);
+        var close = CreateButton("✕  Chiudi", 178, true);
         close.DialogResult = DialogResult.Cancel;
-        var refresh = CreateButton("Aggiorna", 88);
-        refresh.Click += (_, _) => RefreshInformation();
-        var regenerate = CreateButton("Rigenera PIN", 108);
+        var regenerate = CreateButton("⟳  Rigenera PIN", 190, false);
         regenerate.Click += RegeneratePin;
+        var refresh = CreateButton("Aggiorna", 100, false);
+        refresh.Click += (_, _) => RefreshInformation();
         actions.Controls.Add(close);
-        actions.Controls.Add(refresh);
         actions.Controls.Add(regenerate);
+        actions.Controls.Add(refresh);
         _content.Controls.Add(actions);
 
         Controls.Add(_content);
@@ -157,45 +190,69 @@ sealed class ConnectionInfoForm : Form
         ColumnCount = 1,
         RowCount = 0,
         Padding = new Padding(0),
-        BackColor = Color.White,
+        BackColor = Color.Transparent,
         Margin = new Padding(0),
     };
 
-    void AddCard(string title, Control content)
+    void AddCard(string title, string glyph, Control content, int minHeight, bool highlighted = false)
     {
         var card = new Panel
         {
+            Width = 640,
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
-            Width = 470,
             Padding = new Padding(1),
-            BackColor = CardBorder,
-            Margin = new Padding(0, 0, 0, 10),
+            BackColor = highlighted ? Color.FromArgb(139, 190, 250) : Border,
+            Margin = new Padding(0, 0, 0, 14),
         };
         var inner = new TableLayoutPanel
+        {
+            Width = 638,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Dock = DockStyle.Top,
+            ColumnCount = 2,
+            RowCount = 1,
+            Padding = new Padding(18, 13, 18, 13),
+            BackColor = highlighted ? Color.FromArgb(232, 243, 255) : Color.White,
+            Margin = new Padding(0),
+        };
+        inner.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 76));
+        inner.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        inner.Controls.Add(new Label
+        {
+            Text = glyph,
+            AutoSize = false,
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleCenter,
+            ForeColor = Blue,
+            Font = new Font("Segoe UI Symbol", 29f, FontStyle.Bold),
+        }, 0, 0);
+
+        var body = new TableLayoutPanel
         {
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             Dock = DockStyle.Top,
-            Width = 466,
             ColumnCount = 1,
             RowCount = 2,
-            Padding = new Padding(12, 8, 12, 10),
-            BackColor = Color.White,
+            BackColor = Color.Transparent,
             Margin = new Padding(0),
+            MinimumSize = new Size(0, minHeight),
         };
-        inner.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        inner.Controls.Add(new Label
+        body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        body.Controls.Add(new Label
         {
             Text = title,
             AutoSize = true,
-            Font = new Font("Segoe UI", 8f, FontStyle.Bold),
-            ForeColor = Accent,
-            Margin = new Padding(0, 0, 0, 5),
+            Font = new Font("Segoe UI", 10f, FontStyle.Bold),
+            ForeColor = DeepBlue,
+            Margin = new Padding(0, 0, 0, 7),
         }, 0, 0);
         content.Margin = new Padding(0);
         content.Dock = DockStyle.Top;
-        inner.Controls.Add(content, 0, 1);
+        body.Controls.Add(content, 0, 1);
+        inner.Controls.Add(body, 1, 0);
         card.Controls.Add(inner);
         _content.Controls.Add(card);
     }
@@ -206,6 +263,10 @@ sealed class ConnectionInfoForm : Form
         _addresses.Controls.Clear();
         _addresses.RowStyles.Clear();
         _addresses.RowCount = 0;
+        _addresses.ColumnCount = 2;
+        _addresses.ColumnStyles.Clear();
+        _addresses.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        _addresses.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 88));
 
         IReadOnlyList<IPAddress> ips;
         try { ips = LanNetwork.GetLanAddresses(); }
@@ -219,24 +280,18 @@ sealed class ConnectionInfoForm : Form
         {
             int row = _addresses.RowCount++;
             _addresses.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            _addresses.ColumnCount = 2;
-            if (_addresses.ColumnStyles.Count == 0)
-            {
-                _addresses.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-                _addresses.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 82));
-            }
-
             var address = new Label
             {
                 Text = url,
                 AutoSize = true,
-                MaximumSize = new Size(310, 0),
-                Font = new Font("Consolas", 9f),
+                MaximumSize = new Size(390, 0),
+                Font = new Font("Consolas", 13f),
+                ForeColor = TextColor,
                 Anchor = AnchorStyles.Left,
-                Margin = new Padding(0, 4, 6, 4),
+                Margin = new Padding(0, 5, 8, 5),
             };
-            var copy = CreateButton("Copia", 72);
-            copy.Click += (_, _) => CopyToClipboard(url, "Indirizzo copiato.");
+            var copy = CreateButton("Copia", 82, false);
+            copy.Click += (_, _) => CopyToClipboard(url, "Indirizzo copiato negli appunti.");
             _addresses.Controls.Add(address, 0, row);
             _addresses.Controls.Add(copy, 1, row);
         }
@@ -244,7 +299,7 @@ sealed class ConnectionInfoForm : Form
         _addresses.ResumeLayout();
         string pin = Remote.GetPin();
         _pinValue.Text = pin.Length == 6 ? $"{pin[..3]} {pin[3..]}" : pin;
-        _deviceCount.Text = Remote.PairedCount().ToString();
+        _deviceCount.Text = $"{Remote.PairedCount()} dispositivi associati";
     }
 
     void RegeneratePin(object? sender, EventArgs e)
@@ -263,7 +318,6 @@ sealed class ConnectionInfoForm : Form
         {
             Remote.RegeneratePin();
             RefreshInformation();
-            _status.ForeColor = SystemColors.ControlText;
             _status.Text = "PIN aggiornato. Associa nuovamente i tablet con il nuovo PIN.";
         }
         catch (Exception ex)
@@ -278,23 +332,26 @@ sealed class ConnectionInfoForm : Form
         try
         {
             Clipboard.SetText(value);
-            _status.ForeColor = SystemColors.ControlText;
             _status.Text = message;
         }
         catch (Exception ex)
         {
-            _status.ForeColor = SystemColors.ControlText;
             _status.Text = "Impossibile copiare negli appunti: " + ex.Message;
         }
     }
 
-    static Button CreateButton(string text, int width) => new()
+    static Button CreateButton(string text, int width, bool primary) => new()
     {
         Text = text,
         Width = width,
-        Height = 30,
+        Height = 44,
         AutoSize = false,
-        FlatStyle = FlatStyle.System,
-        Margin = new Padding(4, 2, 0, 2),
+        FlatStyle = FlatStyle.Flat,
+        BackColor = primary ? Blue : Color.FromArgb(235, 240, 247),
+        ForeColor = primary ? Color.White : TextColor,
+        Font = new Font("Segoe UI", 10f, FontStyle.Bold),
+        FlatAppearance = { BorderColor = primary ? Blue : Border, BorderSize = 1 },
+        Cursor = Cursors.Hand,
+        Margin = new Padding(8, 3, 0, 3),
     };
 }
