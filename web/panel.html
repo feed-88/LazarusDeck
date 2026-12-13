@@ -162,7 +162,12 @@ function color(p){return p>85?'#f85149':(p>65?'#d29922':'#3fb950');}
 
 var CARDS=[['sum','Riepilogo'],['cpu','CPU'],['cor','Core CPU'],['gpu','GPU'],['ram','RAM'],['net','Rete'],['dio','Disco (I/O)'],['dsk','Spazio dischi']];
 var hidden={};
-(function(){var h=lsGet('tp_hide','');var a=h?h.split(','):[],i;for(i=0;i<a.length;i++)hidden[a[i]]=1;})();
+function readHidden(){
+  var result={},raw=lsGet('tp_hide',''),items=raw?raw.split(','):[];
+  for(var i=0;i<items.length;i++)if(items[i])result[items[i]]=1;
+  return result;
+}
+hidden=readHidden();
 
 /* ---------- markup ---------- */
 function badge(col,txt){return '<div class="badge" style="background:'+col+'">'+txt+'</div>';}
@@ -193,6 +198,19 @@ function applyHidden(){
 var TH={dark:{grid:'#2a3442',txt:'#8b98a5'},light:{grid:'#d0d7de',txt:'#57606a'}},theme=lsGet('tp_theme','dark');
 function applyTheme(){var classes=document.body.className.replace(/\s*light/g,'').replace(/\s*tp-sidebar-collapsed/g,'');var collapsed=document.body.className.indexOf('tp-sidebar-collapsed')>=0;document.body.className=classes+(theme==='light'?' light':'')+(collapsed?' tp-sidebar-collapsed':'');}
 applyTheme();applyHidden();
+if(window.addEventListener){
+  window.addEventListener('storage',function(event){
+    if(!event.key||event.key==='tp_hide'){
+      hidden=readHidden();
+      applyHidden();
+    }
+    if(!event.key||event.key==='tp_theme'){
+      theme=lsGet('tp_theme','dark')==='light'?'light':'dark';
+      applyTheme();
+      if(last)render(last);
+    }
+  },false);
+}
 
 /* ---------- averages / maximums since the last Reset ---------- */
 var since=null,last=null;  /* null: use the whole history */
