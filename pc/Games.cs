@@ -320,7 +320,7 @@ static class Games
             using (baseKey)
             {
                 RegistryKey? vendor = null;
-                try { vendor = baseKey.OpenSubKey(@"SOFTWARE\\Respawn"); }
+                try { vendor = baseKey.OpenSubKey(@"SOFTWARE\Respawn"); }
                 catch { continue; }
                 using (vendor)
                 {
@@ -329,18 +329,23 @@ static class Games
                     try { ids = vendor.GetSubKeyNames(); } catch { continue; }
                     foreach (string id in ids)
                     {
+                        Game? game = null;
                         try
                         {
                             using var entry = vendor.OpenSubKey(id);
                             string? install = entry?.GetValue("Install Dir") as string;
-                            if (string.IsNullOrWhiteSpace(install) || !Path.IsPathRooted(install) || !Directory.Exists(install)) continue;
-                            string manifest = Path.Combine(install, "__Installer", "installerdata.xml");
-                            if (!File.Exists(manifest)) continue;
-                            var game = ParseEaDipManifest(File.ReadAllText(manifest), id, install);
-                            if (game?.Exe == null || !File.Exists(game.Exe)) continue;
-                            if (seen.Add(game.Id)) yield return game;
+                            if (!string.IsNullOrWhiteSpace(install) && Path.IsPathRooted(install) && Directory.Exists(install))
+                            {
+                                string manifest = Path.Combine(install, "__Installer", "installerdata.xml");
+                                if (File.Exists(manifest))
+                                {
+                                    var parsed = ParseEaDipManifest(File.ReadAllText(manifest), id, install);
+                                    if (parsed?.Exe != null && File.Exists(parsed.Exe)) game = parsed;
+                                }
+                            }
                         }
                         catch { }
+                        if (game != null && seen.Add(game.Id)) yield return game;
                     }
                 }
             }
