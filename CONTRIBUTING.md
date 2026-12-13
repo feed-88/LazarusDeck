@@ -119,6 +119,30 @@ Il workflow CI esegue questo comando e i controlli di regressione PowerShell sul
 - Non includere binari generati, chiavi di firma, password, token o altri segreti.
 - Mantieni coerenti README inglese (`README.md`) e italiano (`README.it.md`) quando cambiano funzionalità o istruzioni per gli utenti.
 
+
+## Documentation maintenance / Manutenzione della documentazione
+
+The documentation is part of every change, not a separate activity to postpone until a release.
+
+- Read [docs/DEVELOPMENT_SPEC.md](docs/DEVELOPMENT_SPEC.md) before making architectural, security, compatibility or release-process changes.
+- For every pull request, select exactly one documentation-impact option in [.github/pull_request_template.md](.github/pull_request_template.md).
+- If user-facing behavior, installation, requirements, security warnings or limitations change, update both [README.md](README.md) and [README.it.md](README.it.md) in the same pull request.
+- Update `CONTRIBUTING.md` when developer setup, build, tests, SDKs, signing or release procedures change. Update `SECURITY.md` when security policy or vulnerability-reporting guidance changes.
+- Keep the two README files aligned in meaning and coverage. Do not document planned or unverified behavior.
+- The [Documentation checks workflow](.github/workflows/documentation-check.yml) validates required README sections, reciprocal language links and the PR documentation declaration. It does not write or translate documentation automatically.
+- If a change is internal-only, select the no-README option and explain why in the pull request.
+
+La documentazione fa parte di ogni modifica: non è un'attività separata da rimandare alla release.
+
+- Leggi [docs/DEVELOPMENT_SPEC.md](docs/DEVELOPMENT_SPEC.md) prima di modificare architettura, sicurezza, compatibilità o processo di rilascio.
+- Per ogni Pull Request, seleziona esattamente un'opzione sull'impatto documentale nel [modello della PR](.github/pull_request_template.md).
+- Se cambiano comportamento visibile, installazione, requisiti, avvertenze di sicurezza o limitazioni, aggiorna entrambi [README.md](README.md) e [README.it.md](README.it.md) nella stessa PR.
+- Aggiorna `CONTRIBUTING.md` quando cambiano ambiente di sviluppo, build, test, SDK, firma o procedure di rilascio. Aggiorna `SECURITY.md` quando cambia la policy di sicurezza o la procedura di segnalazione delle vulnerabilità.
+- Mantieni i due README allineati per significato e contenuti. Non documentare comportamenti pianificati o non verificati.
+- Il [workflow di controllo documentale](.github/workflows/documentation-check.yml) verifica sezioni README obbligatorie, collegamenti reciproci tra le lingue e dichiarazione documentale della PR. Non scrive né traduce automaticamente la documentazione.
+- Se una modifica è soltanto interna, seleziona l'opzione che esclude l'aggiornamento README e spiega il motivo nella Pull Request.
+
+
 ## Questions / Domande
 
 For general questions, use the repository's public [GitHub issues](https://github.com/feed-88/TabPanel/issues). Do not use public issues to disclose security vulnerabilities.
