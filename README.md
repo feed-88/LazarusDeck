@@ -111,7 +111,7 @@ For build instructions, test commands, Android signing and contribution guidelin
 
 - Windows does not allow remote control of elevated (administrator) windows, the lock screen or UAC prompts.
 - Games launch in the currently logged-in Windows session; they cannot be started while the PC is locked.
-- Epic Games detection may stop working after changes to the Epic Games launcher.
+- Epic detection reads launcher manifests from both the traditional location and the newer per-user EGLv2 folder; future manifest-format changes may require updates.
 - TabPanel is not a desktop or game streaming solution. For streaming, consider tools such as Sunshine and Moonlight.
 
 ## License
