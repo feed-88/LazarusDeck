@@ -3,6 +3,8 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Xml;
+using System.Xml.Linq;
 using Microsoft.Win32;
 
 namespace TabPanel;
@@ -265,8 +267,94 @@ static class Games
             null, exePath, uri, location);
     }
 
+    // EA DiP manifests (used by EA app for some titles, including Titanfall 2)
+    // store the launcher executable as a registry reference rather than a literal path.
+    internal static Game? ParseEaDipManifest(string xml, string keyName, string installDir)
+    {
+        if (string.IsNullOrWhiteSpace(keyName) || string.IsNullOrWhiteSpace(installDir) || !Path.IsPathRooted(installDir)) return null;
+        try
+        {
+            using var reader = XmlReader.Create(new StringReader(xml), new XmlReaderSettings
+            {
+                DtdProcessing = DtdProcessing.Prohibit,
+                XmlResolver = null,
+            });
+            var doc = XDocument.Load(reader);
+            string? title = doc.Descendants("gameTitle")
+                .FirstOrDefault(x => (string?)x.Attribute("locale") == "it_IT")?.Value;
+            title = string.IsNullOrWhiteSpace(title)
+                ? doc.Descendants("gameTitle").FirstOrDefault()?.Value
+                : title;
+            if (string.IsNullOrWhiteSpace(title)) return null;
+
+            var launcher = doc.Descendants("launcher")
+                .FirstOrDefault(x => (string?)x.Element("trial") != "1");
+            string? filePath = launcher?.Element("filePath")?.Value.Trim();
+            if (string.IsNullOrWhiteSpace(filePath)) return null;
+
+            // DiPManifest syntax: [HKEY_LOCAL_MACHINE\\SOFTWARE\\Vendor\\Game\\Install Dir]Game.exe
+            var match = Regex.Match(filePath,
+                @"^\[HKEY_LOCAL_MACHINE\\SOFTWARE\\.+\\Install Dir\]([^\\/]+(?:[\\/][^\\/]+)*)$",
+                RegexOptions.IgnoreCase);
+            if (!match.Success) return null;
+
+            string root = Path.GetFullPath(installDir);
+            string candidate = Path.GetFullPath(Path.Combine(root, match.Groups[1].Value));
+            string prefix = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            if (!candidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ||
+                !candidate.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return null;
+
+            return new Game("ea:" + keyName, title.Trim(), "ea", "icon", null, candidate, null, root);
+        }
+        catch { return null; }
+    }
+
+    static IEnumerable<Game> ScanEaDipManifests()
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var view in new[] { RegistryView.Registry32, RegistryView.Registry64 })
+        {
+            RegistryKey? baseKey = null;
+            try { baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, view); }
+            catch { continue; }
+            using (baseKey)
+            {
+                RegistryKey? vendor = null;
+                try { vendor = baseKey.OpenSubKey(@"SOFTWARE\Respawn"); }
+                catch { continue; }
+                using (vendor)
+                {
+                    if (vendor == null) continue;
+                    string[] ids;
+                    try { ids = vendor.GetSubKeyNames(); } catch { continue; }
+                    foreach (string id in ids)
+                    {
+                        Game? game = null;
+                        try
+                        {
+                            using var entry = vendor.OpenSubKey(id);
+                            string? install = entry?.GetValue("Install Dir") as string;
+                            if (!string.IsNullOrWhiteSpace(install) && Path.IsPathRooted(install) && Directory.Exists(install))
+                            {
+                                string manifest = Path.Combine(install, "__Installer", "installerdata.xml");
+                                if (File.Exists(manifest))
+                                {
+                                    var parsed = ParseEaDipManifest(File.ReadAllText(manifest), id, install);
+                                    if (parsed?.Exe != null && File.Exists(parsed.Exe)) game = parsed;
+                                }
+                            }
+                        }
+                        catch { }
+                        if (game != null && seen.Add(game.Id)) yield return game;
+                    }
+                }
+            }
+        }
+    }
+
     static IEnumerable<Game> ScanEa()
     {
+        foreach (var game in ScanEaDipManifests()) yield return game;
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var view in new[] { RegistryView.Registry32, RegistryView.Registry64 })
         {
