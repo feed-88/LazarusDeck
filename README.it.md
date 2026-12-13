@@ -15,18 +15,18 @@ Trasforma un tablet Android (anche datato, da Android 4.4) o una Android TV in u
 - **Avvio dei giochi** — rileva i giochi installati tramite Steam, Epic Games e GOG; permette di consultare una libreria visuale con copertine e ricerca e avviare i giochi sul PC con un tocco.
 - **Stato della connessione** — una barra superiore condivisa mostra se il dispositivo Android è connesso al PC e, quando disponibile, il nome del computer.
 - **Navigazione personalizzabile** — puoi ridurre il menu laterale alla sola visualizzazione delle icone oppure nasconderlo sugli schermi più piccoli. La preferenza viene memorizzata.
-- **Impostazioni e Info** — scegli il tema chiaro o scuro, salvato sul dispositivo, e consulta le informazioni sull'app, lo sviluppatore, il repository GitHub e la versione installata.
+- **Impostazioni e Info** — scegli il tema chiaro o scuro, configura la visibilità delle schede del Pannello e consulta le informazioni sull'app, lo sviluppatore, il repository GitHub e la versione installata.
 - **Supporto Android TV** — naviga nell'interfaccia e controlla il PC con il telecomando della TV.
-- **Ricerca automatica del PC** — l'app Android individua il PC sulla rete locale e può ritrovarlo se cambia indirizzo IP.
+- **Ricerca automatica del PC** — l'app Android individua il PC sulla rete locale e può ritrovarlo se cambia indirizzo IP; è disponibile anche l'inserimento manuale dell'indirizzo.
 - **Sensori hardware** — temperature, potenza e tensione tramite LibreHardwareMonitor oppure una GPU NVIDIA supportata.
-- **Client Android leggero** — una WebView a schermo intero che mostra l'interfaccia ospitata dal PC.
+- **Client Android leggero** — una WebView a schermo intero che mostra l'interfaccia ospitata dal PC, con procedura di associazione nativa Android.
 
 ## Come funziona
 
 TabPanel è composto da due parti:
 
 1. **Agente Windows** — un'applicazione autonoma che ospita il server HTTP locale, raccoglie le statistiche del sistema, gestisce gli input remoti e cerca i giochi nei launcher supportati.
-2. **App Android** — si collega al PC attraverso la rete locale e mostra le pagine di monitoraggio, controllo e avvio dei giochi tramite WebView.
+2. **App Android** — individua e raggiunge il PC attraverso la rete locale, richiede il PIN di associazione all'avvio e mostra le pagine di monitoraggio, controllo e avvio dei giochi tramite WebView.
 
 Il PC e il dispositivo Android devono essere collegati alla stessa rete locale. Non è necessario alcun servizio cloud.
 
@@ -45,30 +45,32 @@ Il numero di versione è indicato nel tag Git e nel titolo della release, non ne
 
 1. Scarica e avvia il file `TabPanel.exe` dalla release.
 2. Quando Windows Firewall lo richiede, consenti l'accesso sulle **reti private**.
-3. TabPanel compare nell'area di notifica, vicino all'orologio. Dal menu puoi aprire il pannello, visualizzare PIN e indirizzi di rete oppure attivare l'avvio automatico con Windows.
+3. TabPanel compare nell'area di notifica, vicino all'orologio. Dal menu puoi aprire il pannello, visualizzare le informazioni di connessione (PIN e indirizzi di rete) oppure attivare l'avvio automatico con Windows.
+4. Per creare un nuovo PIN, apri la finestra delle informazioni di connessione e seleziona **Rigenera PIN**. L'operazione revoca tutte le associazioni esistenti.
 
 ### Tablet Android o TV
 
 1. Scarica e installa `TabPanel.apk` dalla release. Potrebbe essere necessario consentire l'installazione da origini sconosciute.
-2. Avvia TabPanel: l'app cerca automaticamente i PC con l'agente attivo.
+2. Avvia TabPanel: l'app cerca automaticamente i PC con l'agente attivo sulla rete locale.
 3. Seleziona il tuo PC. Se non compare, scegli **Indirizzo manuale** e inserisci `IP:8765`.
-4. Per usare touchpad, tastiera o avvio giochi, apri **Controllo** e inserisci il PIN a sei cifre mostrato sul PC.
+4. Quando compare la richiesta nativa Android, inserisci il PIN a sei cifre mostrato dall'agente Windows. Il PIN viene richiesto all'avvio dell'app anche se il dispositivo era già stato associato: un token salvato non salta questo controllo.
+5. Dopo l'associazione corretta, si apre il pannello. Puoi utilizzare monitoraggio, touchpad, tastiera e avvio dei giochi.
 
 ## Aggiornamenti e nuove versioni
 
 I file di installazione per Windows e Android vengono generati automaticamente quando viene pubblicato un tag di versione e sono disponibili nella pagina [GitHub Releases](https://github.com/feed-88/TabPanel/releases/latest).
 
-Il tag Git è la fonte di verità per la versione delle release. Il workflow ricava da quel tag le versioni dell'assembly, del file e delle informazioni Windows, oltre a versionName e versionCode Android. Il manifest Android mantenuto nel repository non contiene volutamente numeri di versione fissi.
+Il tag Git è la fonte di verità per la versione delle release. La logica di versionamento condivisa ricava da quel tag le versioni dell'assembly, del file e delle informazioni Windows, oltre a versionName e versionCode Android. Il manifest Android mantenuto nel repository non contiene volutamente numeri di versione fissi.
 
-Le build CI utilizzano una versione distinta con suffisso -ci.N, calcolata a partire dall'ultimo tag e dal numero di esecuzione GitHub Actions: gli APK e gli eseguibili di test sono così distinguibili dalle release.
+Le build CI utilizzano una versione distinta con suffisso `-ci.N`, calcolata a partire dall'ultimo tag e dal numero di esecuzione GitHub Actions: gli APK e gli eseguibili di test sono così distinguibili dalle release. I tag di release seguono il formato semantico `vMAJOR.MINOR.PATCH`, con i suffissi prerelease supportati.
 
 Per una compilazione locale riproducibile, esegui da Windows lo script PowerShell nella cartella principale:
 
 ```powershell
-./build.ps1 -VersionTag v1.2.0
+./build.ps1 -VersionTag v1.2.1
 ```
 
-Se ometti -VersionTag, viene utilizzato l'ultimo tag disponibile. Puoi usare -Target Windows o -Target Android per compilare una sola piattaforma. Le build Android utilizzano un keystore debug locale se non è configurato un keystore di firma persistente: gli APK debug sono soltanto per test. Per configurare SDK Android e segreti di firma consulta [CONTRIBUTING.md](CONTRIBUTING.md#firma-delle-release-android).
+Se ometti `-VersionTag`, viene utilizzato l'ultimo tag disponibile. Puoi usare `-Target Windows` o `-Target Android` per compilare una sola piattaforma. Le build Android utilizzano un keystore debug locale se non è configurato un keystore di firma persistente: gli APK debug sono soltanto per test. Non distribuire mai un APK firmato con chiave debug come aggiornamento di un'installazione firmata con la chiave di release. Per configurare SDK Android e firma consulta [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Per l'utilizzo normale è sufficiente scaricare i due file della release:
 
@@ -77,18 +79,32 @@ Per l'utilizzo normale è sufficiente scaricare i due file della release:
 
 ## Associazione e PIN
 
-Il PIN a sei cifre mostrato dall'agente Windows serve ad associare i dispositivi Android per il controllo remoto e l'avvio dei giochi. Dalla pagina PIN sul PC, usa **Rigenera PIN** per crearne uno nuovo. L'operazione revoca tutti i token dei dispositivi precedentemente associati, azzera il conteggio dei dispositivi e richiede di effettuare nuovamente l'associazione con il nuovo PIN.
+Il PIN a sei cifre mostrato dall'agente Windows serve ad associare i dispositivi Android. All'avvio, l'app Android richiede il PIN prima di caricare il pannello, anche sui dispositivi che dispongono già di un token di associazione salvato.
+
+Ogni installazione associata dispone di una propria identità e di un token dedicato. L'agente Windows verifica il token rispetto al dispositivo a cui è associato. Se il token viene revocato o il PIN viene rigenerato, il dispositivo deve essere associato nuovamente.
+
+Per rigenerare il PIN, apri dalla tray di Windows la finestra delle informazioni di connessione (quella che mostra PIN e indirizzi di rete) e seleziona **Rigenera PIN**. Dopo la conferma, tutti i token dei dispositivi precedentemente associati vengono revocati: ogni dispositivo Android dovrà quindi essere associato nuovamente con il nuovo PIN.
+
+I tentativi PIN errati sono limitati sia per dispositivo sia per indirizzo sorgente, così da rendere più difficile aggirare il limite cambiando identificativo del dispositivo.
 
 ## Rete e sicurezza
 
-- TabPanel utilizza **HTTP non cifrato** sulla rete locale. Usalo soltanto su una rete fidata.
-- Il controllo remoto e l'avvio dei giochi richiedono l'associazione tramite un **PIN a sei cifre** visualizzato sul PC.
-- Dopo cinque PIN errati in un minuto, l'associazione viene temporaneamente bloccata per un minuto.
-- Le pagine web e l'endpoint delle statistiche di sistema sono accessibili a chiunque si trovi sulla stessa rete: non richiedono il PIN.
-- La rigenerazione del PIN revoca i token dei dispositivi già associati. Associa nuovamente soltanto i dispositivi fidati usando il nuovo PIN.
+- TabPanel utilizza **HTTP non cifrato** sulla rete locale. Usalo soltanto su una rete fidata: l'associazione e le protezioni CSRF non cifrano il traffico LAN.
+- Il controllo remoto e l'avvio dei giochi richiedono un'associazione valida e il relativo token del dispositivo.
+- I tentativi PIN sono soggetti a limitazione: ripetuti errori attivano un blocco temporaneo per dispositivo e per indirizzo sorgente.
+- Le richieste POST provenienti dal browser vengono controllate per verificare l'origine e il contenuto JSON. La richiesta di associazione nativa Android ha un'eccezione circoscritta perché non invia gli header browser Origin/Referer; continua comunque a richiedere il PIN ed è soggetta al rate limiting.
+- L'endpoint di rigenerazione del PIN richiede una richiesta same-origin e una connessione/host loopback.
+- Le pagine web di sola consultazione e l'endpoint delle statistiche di sistema sono accessibili ai dispositivi sulla stessa rete locale e non richiedono l'associazione.
+- La rigenerazione del PIN revoca i token esistenti. Associa nuovamente soltanto dispositivi fidati usando il nuovo PIN.
 - L'app Android può avviare soltanto i giochi individuati dalla scansione: non accetta comandi o percorsi arbitrari.
 
-**Importante:** non esporre direttamente TabPanel a Internet e non utilizzarlo su reti non fidate.
+**Importante:** non esporre direttamente TabPanel a Internet e non utilizzarlo su reti non fidate. Il traffico HTTP sulla rete locale non è cifrato.
+
+## Test e sviluppo
+
+Il repository include test automatici .NET per il parsing delle richieste HTTP, i controlli di sicurezza, i comportamenti legati all'associazione e la gestione delle route. Il workflow CI Windows esegue la suite di test .NET e i controlli di regressione sul versionamento. La CI Android compila e verifica l'APK; non è una suite di unit test Android.
+
+Per le istruzioni di compilazione, i comandi di test, la firma Android e le linee guida per contribuire, consulta [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Limitazioni note
 

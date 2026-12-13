@@ -15,18 +15,18 @@ Turn an Android tablet (including older Android 4.4 devices) or an Android TV in
 - **Game launcher** — discover installed games from Steam, Epic Games and GOG, browse a visual library with game covers and search, and launch games on the PC with one tap.
 - **Connection status** — a shared top bar shows whether the Android device is connected to the PC and displays the PC name when available.
 - **Customizable navigation** — collapse the sidebar to an icon-only layout or hide it on small screens. Your sidebar preference is remembered.
-- **Settings and information** — choose a light or dark theme (saved on the device), and view app information, developer details, GitHub repository and installed version.
+- **Settings and information** — choose a light or dark theme (saved on the device), configure dashboard tab visibility, and view app information, developer details, GitHub repository and installed version.
 - **Android TV support** — navigate the interface and control the PC using a TV remote.
-- **Automatic PC discovery** — the Android app finds the PC on the local network and can rediscover it if its IP address changes.
+- **Automatic PC discovery** — the Android app discovers the PC on the local network and can find it again if its IP address changes; a manual address option is also available.
 - **Hardware sensors** — temperature, power and voltage readings through LibreHardwareMonitor or a supported NVIDIA GPU.
-- **Lightweight Android client** — a full-screen WebView that displays the PC-hosted interface.
+- **Lightweight Android client** — a full-screen WebView that displays the PC-hosted interface, with native Android pairing.
 
 ## How it works
 
 TabPanel has two components:
 
 1. **Windows agent** — a self-contained Windows application that hosts the local HTTP server, collects system statistics, handles remote input and scans supported game launchers.
-2. **Android app** — connects to the PC over the local network and displays the monitoring, control and game-launching pages in a WebView.
+2. **Android app** — discovers and connects to the PC over the local network, asks for the pairing PIN at startup, and displays the monitoring, control and game-launching pages in a WebView.
 
 The PC and Android device must be connected to the same local network. No cloud service is required.
 
@@ -45,30 +45,32 @@ The version number is included in the Git tag and release title, not in the down
 
 1. Download and run `TabPanel.exe` from the release.
 2. When Windows Firewall prompts you, allow access on **private networks**.
-3. TabPanel appears in the system tray, near the clock. Open its menu to launch the panel, view the pairing PIN and network addresses, or enable startup with Windows.
+3. TabPanel appears in the system tray, near the clock. Open its menu to launch the panel, show the connection information (PIN and network addresses), or enable startup with Windows.
+4. To create a new PIN, open the connection information window and choose **Regenerate PIN**. This revokes all existing device pairings.
 
 ### Android tablet or TV
 
 1. Download and install `TabPanel.apk` from the release. You may need to allow installation from unknown sources.
-2. Launch TabPanel. It automatically searches for PCs running the agent.
+2. Launch TabPanel. It automatically searches for PCs running the agent on the local network.
 3. Select your PC. If it is not listed, choose **Manual address** and enter `IP:8765`.
-4. To use the touchpad, keyboard or game launcher, open **Control** and enter the six-digit PIN displayed on the PC.
+4. Enter the six-digit PIN shown by the Windows agent when the native Android pairing prompt appears. The PIN is requested at app startup, even if the device has been paired before; a saved token does not bypass this check.
+5. After successful pairing, the app opens the panel. You can then use monitoring, touchpad, keyboard and game-launching features.
 
 ## Updates and new versions
 
 Windows and Android installation files are generated automatically when a version tag is pushed. Both files are published on the [GitHub Releases page](https://github.com/feed-88/TabPanel/releases/latest).
 
-The Git tag is the source of truth for release versioning. The release workflow derives the Windows assembly/file/informational versions and the Android versionName/versionCode from that tag. The tracked Android manifest intentionally contains no hard-coded version.
+The Git tag is the source of truth for release versioning. The shared versioning logic derives the Windows assembly/file/informational versions and the Android versionName/versionCode from that tag. The tracked Android manifest intentionally contains no hard-coded version.
 
-CI builds use a distinct -ci.N version based on the latest version tag and the GitHub Actions run number, so test APKs and Windows artifacts can be identified separately from releases.
+CI builds use a distinct `-ci.N` version based on the latest version tag and the GitHub Actions run number, so test APKs and Windows artifacts can be identified separately from releases. Release tags follow semantic versioning in the `vMAJOR.MINOR.PATCH` format, with supported prerelease suffixes.
 
 For a reproducible local build, use the repository-root PowerShell script on Windows:
 
 ```powershell
-./build.ps1 -VersionTag v1.2.0
+./build.ps1 -VersionTag v1.2.1
 ```
 
-Omit -VersionTag to use the latest available version tag. Use -Target Windows or -Target Android to build only one platform. Android builds use a local debug key unless a persistent signing keystore is configured; debug-signed APKs are for testing only. See [CONTRIBUTING.md](CONTRIBUTING.md#android-release-signing) for Android SDK setup and release-signing secrets.
+Omit `-VersionTag` to use the latest available version tag. Use `-Target Windows` or `-Target Android` to build only one platform. Android builds use a local debug key unless a persistent signing keystore is configured; debug-signed APKs are for testing only. Never distribute a debug-signed APK as an update to an installation signed with the release key. See [CONTRIBUTING.md](CONTRIBUTING.md) for Android SDK setup and release-signing configuration.
 
 For normal use, simply download the two release files:
 
@@ -77,18 +79,32 @@ For normal use, simply download the two release files:
 
 ## Pairing and PIN
 
-The six-digit PIN shown by the Windows agent is used to pair Android devices for remote control and game launching. From the PC's PIN page, use **Regenerate PIN** to create a new PIN. This revokes all previously paired device tokens, resets the paired-device count and requires each device to pair again using the new PIN.
+The six-digit PIN shown by the Windows agent is used to pair Android devices. At startup, the Android app prompts for the PIN before loading the panel, including on devices that already have a saved pairing token.
+
+Each paired installation has its own device identity and token. The Windows agent validates the token against the associated device. If a token is revoked or the PIN is regenerated, the device must pair again.
+
+To regenerate the PIN, open the Windows tray connection information window (the one showing the PIN and network addresses) and select **Regenerate PIN**. Confirming the operation revokes all previously paired device tokens; every Android device must then be paired again with the new PIN.
+
+Failed PIN attempts are rate-limited per device and also by source address to make it harder to bypass the limit by changing device identifiers.
 
 ## Network and security
 
-- TabPanel uses **unencrypted HTTP** on the local network. Use it only on a trusted network.
-- Remote control and game launching require pairing with a **six-digit PIN** displayed on the PC.
-- After five incorrect PIN attempts within one minute, pairing is temporarily blocked for one minute.
-- The web pages and system statistics endpoint are accessible to anyone on the same network; they do not require the pairing PIN.
+- TabPanel uses **unencrypted HTTP** on the local network. Use it only on a trusted network; pairing and CSRF protections do not encrypt LAN traffic.
+- Remote control and game launching require a valid device pairing and token.
+- PIN attempts are rate-limited: repeated failures trigger temporary throttling per device and per source address.
+- Browser-based POST requests are checked for same-origin context and JSON content. The native Android pairing request has a narrowly scoped exception because it does not send browser Origin/Referer headers; it still requires the PIN and is rate-limited.
+- The PIN reset endpoint requires a same-origin request and a loopback host/connection.
+- Read-only web pages and the system statistics endpoint are accessible to devices on the same local network and do not require pairing.
 - Regenerating the PIN revokes existing device tokens. Pair trusted devices again using the new PIN.
 - The Android app can launch only games discovered by the installed-game scan; it does not accept arbitrary commands or paths.
 
-**Important:** do not expose TabPanel directly to the internet or use it on an untrusted network.
+**Important:** do not expose TabPanel directly to the internet or use it on an untrusted network. HTTP traffic on the LAN is not encrypted, so use a trusted network.
+
+## Tests and development
+
+The repository includes automated .NET tests for HTTP request parsing, security validation, pairing-related behavior and route handling. The Windows CI workflow runs the .NET test suite and versioning regression checks. Android CI builds and validates the APK; it is not an Android unit-test suite.
+
+For build instructions, test commands, Android signing and contribution guidelines, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Known limitations
 
