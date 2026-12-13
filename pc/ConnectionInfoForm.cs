@@ -60,7 +60,7 @@ sealed class ConnectionInfoForm : Form
             Size = new Size(66, 66),
             BackColor = Blue,
             ForeColor = Color.White,
-            Font = new Font("Segoe UI",  thirty: 30f, FontStyle.Bold),
+            Font = new Font("Segoe UI", 30f, FontStyle.Bold),
         };
         header.Controls.Add(logo);
         header.Controls.Add(new Label
