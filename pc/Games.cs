@@ -56,6 +56,25 @@ static class Games
         return p != null && Directory.Exists(p) ? p : null;
     }
 
+    // Parse library paths independently from the registry and filesystem so the VDF handling can be tested.
+    internal static List<string> ParseSteamLibraryPaths(string vdf)
+    {
+        var paths = new List<string>();
+        foreach (Match m in Regex.Matches(vdf, "\"path\"\\s+\"((?:\\\\.|[^\"])*)\""))
+        {
+            string path = Regex.Unescape(m.Groups[1].Value).Replace('/', '\\').Trim();
+            if (path.Length == 0) continue;
+            try
+            {
+                path = Path.GetFullPath(path);
+                if (!paths.Contains(path, StringComparer.OrdinalIgnoreCase))
+                    paths.Add(path);
+            }
+            catch { }
+        }
+        return paths;
+    }
+
     static IEnumerable<Game> ScanSteam()
     {
         string? steam = SteamPath();
@@ -63,8 +82,10 @@ static class Games
         var libs = new List<string> { steam };
         string vdf = Path.Combine(steam, "steamapps", "libraryfolders.vdf");
         if (File.Exists(vdf))
-            foreach (Match m in Regex.Matches(File.ReadAllText(vdf), "\"path\"\\s+\"([^\"]+)\""))
-                libs.Add(m.Groups[1].Value.Replace(@"\\", @"\"));
+        {
+            try { libs.AddRange(ParseSteamLibraryPaths(File.ReadAllText(vdf))); }
+            catch { }
+        }
         var seen = new HashSet<string>();
         foreach (var lib in libs.Distinct(StringComparer.OrdinalIgnoreCase))
         {
@@ -77,9 +98,12 @@ static class Games
                 var id = Regex.Match(txt, "\"appid\"\\s+\"(\\d+)\"");
                 var name = Regex.Match(txt, "\"name\"\\s+\"([^\"]*)\"");
                 var flags = Regex.Match(txt, "\"StateFlags\"\\s+\"(\\d+)\"");
-                if (!id.Success || !name.Success) continue;
-                if (flags.Success && (long.Parse(flags.Groups[1].Value) & 4) == 0) continue;  // not fully installed
+                var installDir = Regex.Match(txt, "\"installdir\"\\s+\"([^\"]+)\"");
+                if (!id.Success || !name.Success || !installDir.Success) continue;
+                if (flags.Success && (!long.TryParse(flags.Groups[1].Value, out long state) || (state & 4) == 0)) continue; // not fully installed
                 if (SteamTools.IsMatch(name.Groups[1].Value)) continue;
+                string installedPath = Path.Combine(apps, "common", installDir.Groups[1].Value);
+                if (!Directory.Exists(installedPath)) continue;
                 string appid = id.Groups[1].Value;
                 if (!seen.Add(appid)) continue;
                 string? cover = SteamCover(steam, appid);
