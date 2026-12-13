@@ -25,7 +25,7 @@ Questo documento definisce le regole di sviluppo per mantenere TabPanel affidabi
 - Preserve per-installation device identity and token revocation behavior. Any change to pairing, PIN handling, token lifetime or rate limiting requires security review and documentation.
 - Keep browser-origin protections and the narrowly scoped native Android pairing flow intentional and covered by tests.
 - The local HTTP connection is not encrypted. Never describe it as encrypted, safe on public Wi-Fi, or suitable for direct Internet exposure.
-- Bind HTTP and UDP discovery to loopback and selected private IPv4 LAN addresses; do not use wildcard binds. Exclude tunnel and commonly identifiable VPN/virtual adapters, and refresh bindings after network-address changes. Adapter-name checks are heuristic: do not claim that every third-party VPN driver can be identified if it presents itself as a physical Ethernet/Wi-Fi adapter.
+- Bind HTTP to loopback and selected private IPv4 LAN addresses, and UDP discovery only to selected private IPv4 LAN addresses; do not use wildcard binds. Select active Ethernet/Wi-Fi adapters with RFC 1918 private IPv4 addresses. Do not require a default gateway and do not inspect adapter names or attempt VPN detection. Refresh bindings after network-address changes. A VPN exposing an RFC 1918 address through an Ethernet/Wi-Fi interface may be included.
 - Do not log PINs, authentication tokens, signing secrets or other credentials. Never commit secrets, keystores or generated credentials.
 
 - Considerare non attendibili tutti i dati ricevuti dalla rete. Validare metodi HTTP, percorsi, header, origini, content type e payload nel punto di ingresso appropriato.
