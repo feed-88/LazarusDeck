@@ -30,7 +30,8 @@ public sealed class SteamLibraryParsingTests
             {
                 "0" { "path" "D:\\Games" }
                 "1" { "path" "D:\\Games" }
-                "2" { "path" "" }
+                "2" { "path" "d:\\games" }
+                "3" { "path" "" }
             }
             """;
 
