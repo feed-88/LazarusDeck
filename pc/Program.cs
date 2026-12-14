@@ -58,7 +58,7 @@ sealed class TrayContext : ApplicationContext
         _autostart = new ToolStripMenuItem("Avvia con Windows") { CheckOnClick = true, Checked = AutostartEnabled() };
         _autostart.Click += (_, _) => SetAutostart(_autostart.Checked);
 
-        var pin2 = new ToolStripMenuItem("Gestione PIN 2") { Enabled = false };
+        var pin2 = new ToolStripMenuItem("Gestione PIN 2", null, (_, _) => ShowPin2());
         var pin3 = new ToolStripMenuItem("Gestione PIN 3") { Enabled = false };
 
         var menu = new ContextMenuStrip();
@@ -102,6 +102,12 @@ sealed class TrayContext : ApplicationContext
     void ShowPin1()
     {
         using var dialog = new ConnectionInfoForm(_port);
+        dialog.ShowDialog();
+    }
+
+    void ShowPin2()
+    {
+        using var dialog = new Pin2Form();
         dialog.ShowDialog();
     }
 
