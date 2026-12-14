@@ -88,3 +88,8 @@ body.light .tp-dashboard-actions #clock{color:#526a85}
  .tp-dashboard-actions .btn{font-size:11px;padding:0 11px}
  .tp-dashboard-summary .sc .badge{width:30px;height:30px;line-height:30px;font-size:9px}
 }
+
+/* Dashboard selectors retain priority over the legacy page-specific rules. */
+body.tp-panel{padding:0 0 38px}
+#top.tp-dashboard-header{height:82px}
+#err.tp-dashboard-error{position:static;left:auto;top:auto}
