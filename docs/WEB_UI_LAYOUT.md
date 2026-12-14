@@ -33,6 +33,8 @@ Example:
 </main>
 ```
 
+Dashboard and Settings use this structure as well; Games remains the original pilot page.
+
 ## Ownership and compatibility
 
 - Shared CSS owns the common page frame, typography, backgrounds, surfaces, and responsive spacing.
