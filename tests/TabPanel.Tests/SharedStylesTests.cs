@@ -1,0 +1,64 @@
+using System.Text;
+using TabPanel;
+using Xunit;
+
+namespace TabPanel.Tests;
+
+public class SharedStylesTests
+{
+    static readonly string[] Pages = { "panel.html", "control.html", "games.html", "settings.html", "info.html" };
+
+    static string ReadResource(string name)
+    {
+        using var s = typeof(HttpServer).Assembly.GetManifestResourceStream(name)
+                      ?? throw new FileNotFoundException(name);
+        using var r = new StreamReader(s, Encoding.UTF8);
+        return r.ReadToEnd();
+    }
+
+    [Fact]
+    public void BuildPage_ReplacesBothPlaceholders()
+    {
+        const string template = "<head><!-- TP_SHARED_STYLES --></head><body><!-- SIDEBAR -->x</body>";
+        string html = Encoding.UTF8.GetString(HttpServer.BuildPage(template, "<nav>S</nav>", "body{color:red}"));
+
+        Assert.Contains("<style id=\"tp-shared-styles\">body{color:red}</style>", html);
+        Assert.Contains("<nav>S</nav>", html);
+        Assert.DoesNotContain("<!-- TP_SHARED_STYLES -->", html);
+        Assert.DoesNotContain("<!-- SIDEBAR -->", html);
+    }
+
+    [Theory]
+    [InlineData("panel.html")]
+    [InlineData("control.html")]
+    [InlineData("games.html")]
+    [InlineData("settings.html")]
+    [InlineData("info.html")]
+    public void EveryPage_DeclaresSharedStylesPlaceholderOnce(string page)
+    {
+        string html = ReadResource(page);
+        Assert.Equal(1, CountOccurrences(html, "<!-- TP_SHARED_STYLES -->"));
+    }
+
+    [Fact]
+    public void EmbeddedWebAssets_AvoidCssUnsupportedByAndroid44WebView()
+    {
+        // Android 4.4 (API 19) is the documented minimum and ships a Chromium 30 WebView,
+        // which ignores these properties. Use top/right/bottom/left and max-width/max-height instead.
+        string[] forbidden = { "inset:", "object-fit" };
+        foreach (string asset in Pages.Append("shared.css"))
+        {
+            string content = ReadResource(asset);
+            foreach (string token in forbidden)
+                Assert.False(content.Contains(token, StringComparison.Ordinal),
+                    $"{asset} uses '{token}', not supported by Android 4.4 WebView");
+        }
+    }
+
+    static int CountOccurrences(string text, string value)
+    {
+        int count = 0, index = 0;
+        while ((index = text.IndexOf(value, index, StringComparison.Ordinal)) >= 0) { count++; index += value.Length; }
+        return count;
+    }
+}

@@ -28,6 +28,7 @@
     <EmbeddedResource Include="..\web\settings.html" LogicalName="settings.html" />
     <EmbeddedResource Include="..\web\info.html" LogicalName="info.html" />
     <EmbeddedResource Include="..\web\sidebar.html" LogicalName="sidebar.html" />
+    <EmbeddedResource Include="..\web\shared.css" LogicalName="shared.css" />
     <EmbeddedResource Include="tabpanel.ico" LogicalName="tabpanel.ico" />
   </ItemGroup>
 

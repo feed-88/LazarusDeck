@@ -15,7 +15,7 @@ button,input{font-family:inherit}
 #top{height:76px;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;border-bottom:1px solid #252b35}
 #brand{font-size:23px;font-weight:800;letter-spacing:.3px;margin-right:28px;white-space:nowrap}
 #brand b{color:#65b8ff}
-#nav{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:8px}
+#nav{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center}.navlink{margin-right:8px}
 .navlink{color:#aab3c0;text-decoration:none;font-size:14px;padding:10px 12px;border-radius:7px}
 .navlink.active{color:#fff;background:#202733}
 #tp-connection{display:-webkit-inline-flex;display:inline-flex;-webkit-align-items:center;align-items:center;font-size:12px;color:#929eae;white-space:nowrap;margin-right:14px}
@@ -24,7 +24,7 @@ button,input{font-family:inherit}
 #tp-connection.offline .dot{background:#f85149}
 #tp-device{font-size:12px;color:#929eae;margin-right:auto;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:12px}
 body.light #tp-connection,body.light #tp-device{color:#596575}
-#tools{-webkit-flex:1;flex:1;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-justify-content:flex-end;justify-content:flex-end;-webkit-align-items:center;align-items:center;gap:10px}
+#tools{-webkit-flex:1;flex:1;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-justify-content:flex-end;justify-content:flex-end;-webkit-align-items:center;align-items:center}#tools>*{margin-left:10px}
 #q{width:230px;height:40px;border:1px solid #303947;border-radius:8px;background:#171d26;color:#f2f4f8;font-size:14px;padding:0 13px;outline:none}
 #q:focus{border-color:#65b8ff}
 #q::-webkit-input-placeholder{color:#818d9c}
@@ -41,7 +41,7 @@ body.light #tp-connection,body.light #tp-device{color:#596575}
 .sectionhead h2{font-size:19px;font-weight:700;margin:0}
 .sectionhead .hint{font-size:12px;color:#8995a5;margin-left:10px}
 #recentWrap{display:none}
-.rail{display:-webkit-box;display:-webkit-flex;display:flex;overflow-x:auto;overflow-y:hidden;padding:2px 2px 13px;gap:14px;-webkit-overflow-scrolling:touch}
+.rail{display:-webkit-box;display:-webkit-flex;display:flex;overflow-x:auto;overflow-y:hidden;padding:2px 2px 13px;-webkit-overflow-scrolling:touch}.rail>*{margin-right:14px}
 .recentCard{display:block;-webkit-flex:0 0 218px;flex:0 0 218px;width:218px;border:1px solid #2a3340;border-radius:10px;overflow:hidden;background:#171e28;color:inherit;text-align:left;padding:0;cursor:pointer}
 .recentCard:active,.tile:active{border-color:#65b8ff;background:#222d3b}
 .art{position:relative;width:100%;padding-top:56.25%;background:#202a38 center center/cover no-repeat;overflow:hidden}
@@ -138,7 +138,55 @@ body.tp-sidebar-collapsed #shell{width:calc(100% - 72px);max-width:1528px;margin
  body.tp-sidebar-collapsed #shell{margin-left:0;padding:0 10px}
 }
 @media(max-width:760px){#shell{width:calc(100% - 66px);max-width:none;margin-left:66px;padding:0 10px}}
+
+/* Mockup alignment: cinematic library, large horizontal artwork rails */
+html,body{background:#070b12;color:#f2f6fc}
+body{background-image:radial-gradient(ellipse at 72% 5%,rgba(40,105,190,.30),transparent 38%),radial-gradient(ellipse at 18% 42%,rgba(20,66,120,.20),transparent 34%),linear-gradient(145deg,#070b12 0%,#0b1422 52%,#080d16 100%);background-attachment:fixed;background-repeat:no-repeat}
+#shell{max-width:1580px;padding:0 42px}
+#top{height:82px;border-bottom-color:rgba(125,164,210,.16)}
+#tp-connection{padding:8px 11px;border:1px solid rgba(125,164,210,.16);border-radius:20px;background:rgba(12,22,36,.72)}
+#tp-device{font-size:11px;letter-spacing:.2px}
+#q{width:270px;border-radius:22px;background:rgba(14,24,39,.88);border-color:#34465e}
+.action{border-radius:20px;background:#153b69;border-color:#3479bd;color:#fff;font-weight:700}
+#intro{position:relative;overflow:hidden;margin-top:24px;padding:34px 36px 32px;border:1px solid rgba(108,164,226,.25);border-radius:18px;background:linear-gradient(105deg,rgba(17,48,83,.94),rgba(12,25,43,.86) 58%,rgba(10,19,33,.72));box-shadow:0 18px 48px rgba(0,0,0,.24)}
+#intro:after{content:"";position:absolute;right:-60px;top:-155px;width:430px;height:430px;border:1px solid rgba(105,174,255,.16);border-radius:50%;box-shadow:0 0 0 38px rgba(105,174,255,.035),0 0 0 82px rgba(105,174,255,.025),0 0 90px rgba(48,132,230,.16);pointer-events:none}
+#eyebrow{font-size:11px;letter-spacing:2.5px;color:#7dc5ff}
+#heading{font-size:38px;letter-spacing:-1px;color:#fff}
+#subheading{font-size:14px;color:#b1c3d8;max-width:560px;line-height:1.6}
+.section{margin-top:30px}
+.sectionhead{margin-bottom:16px}
+.sectionhead h2{font-size:20px;letter-spacing:-.25px;color:#f3f7fd}
+.sectionhead .hint{color:#8fa4bd}
+#count{color:#8fa4bd}
+.rail{padding:4px 3px 17px;margin:0 -3px}
+.recentCard{flex:0 0 260px;width:260px;border-radius:13px;border-color:#30445e;background:#111d2d;box-shadow:0 8px 22px rgba(0,0,0,.20);-webkit-transition:-webkit-transform .16s ease,border-color .16s ease;transition:transform .16s ease,border-color .16s ease}
+.recentCard:hover,.tile:hover{-webkit-transform:translateY(-4px);transform:translateY(-4px);border-color:#58b7ff;box-shadow:0 12px 28px rgba(0,0,0,.32)}
+.art{background:linear-gradient(135deg,#1b2c43,#101a29);padding-top:56.25%}
+.art:after{height:38%;background:linear-gradient(transparent,rgba(0,0,0,.38))}
+.art.hasImage{background:linear-gradient(135deg,#17263a,#0c1522)}
+.art .cover{position:absolute;top:5px;right:5px;bottom:5px;left:5px;margin:auto;max-width:calc(100% - 10px);max-height:calc(100% - 10px);display:block;z-index:1}
+.art.hasImage .fallback{display:none}
+.cardname{position:relative;z-index:2;padding:12px 13px 13px;font-size:13px;color:#edf5ff;background:#111d2d}
+.tilegrid{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:4px 3px 17px;margin:0 -3px;-webkit-overflow-scrolling:touch}
+.tile{flex:0 0 220px;width:220px;margin:0 13px 0 0;border-radius:12px;border-color:#2b3d54;background:#111d2d;box-shadow:0 7px 20px rgba(0,0,0,.18);-webkit-transition:-webkit-transform .16s ease,border-color .16s ease;transition:transform .16s ease,border-color .16s ease}
+.tile .cardname{min-height:44px}
+.tile:focus,.recentCard:focus{outline:2px solid #65b8ff;outline-offset:2px;border-color:#65b8ff}
+.source{background:#18395f;color:#9bd4ff;border-radius:20px;padding:5px 9px}
+.empty{border-color:#38506b;background:rgba(14,27,44,.55)}
+body.light{background:#edf3fa;background-image:radial-gradient(ellipse at 72% 5%,rgba(91,145,205,.18),transparent 38%),linear-gradient(145deg,#edf3fa,#e5edf7)}
+body.light #intro{background:linear-gradient(110deg,#d9eaff,#f6f9fd);border-color:#c3d8ef}
+body.light #heading{color:#182b43}
+body.light #subheading{color:#526a85}
+body.light .sectionhead h2{color:#202f43}
+body.light .recentCard,body.light .tile{background:#fff;border-color:#d2deeb}
+body.light .cardname{background:#fff;color:#20242b}
+body.light .art{background:linear-gradient(135deg,#e8eff8,#dce7f3)}
+body.light #q{background:#fff}
+@media(max-width:1050px){#shell{padding:0 26px}.tile{flex-basis:205px;width:205px}}
+@media(max-width:760px){#shell{padding:0 14px}#top{height:auto;min-height:70px;padding:10px 0}#intro{margin-top:18px;padding:25px 22px}#heading{font-size:29px}#intro:after{right:-220px}.recentCard{flex-basis:205px;width:205px}.tile{flex-basis:185px;width:185px}.section{margin-top:24px}}
+
 </style>
+<!-- TP_SHARED_STYLES -->
 </head>
 <body>
 
@@ -146,19 +194,19 @@ body.tp-sidebar-collapsed #shell{width:calc(100% - 72px);max-width:1528px;margin
 <!-- SIDEBAR -->
 
 <div id="shell">
-  <header id="top">
+  <header id="top" class="tp-page-header">
     <div id="tp-connection" class="checking"><span class="dot"></span><span id="tp-connection-label">Verifica connessione</span></div>
     <div id="tp-device">PC: --</div>
-    <div id="tools">
+    <div id="tools" class="tp-page-actions">
       <input id="q" type="text" placeholder="Cerca nella libreria..." aria-label="Cerca giochi">
       <button class="action" id="refresh" type="button">Aggiorna</button>
     </div>
   </header>
 
-  <section id="intro">
+  <section id="intro" class="tp-page-intro">
     <div id="eyebrow">La tua raccolta</div>
-    <h1 id="heading">I tuoi giochi</h1>
-    <div id="subheading">Tutti i giochi installati, pronti per essere avviati dal PC.</div>
+    <h1 id="heading" class="tp-page-title">I tuoi giochi</h1>
+    <div id="subheading" class="tp-page-description">Tutti i giochi installati, pronti per essere avviati dal PC.</div>
   </section>
   <div id="msg" role="status"></div>
 
