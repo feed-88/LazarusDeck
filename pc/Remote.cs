@@ -28,6 +28,7 @@ static class Remote
         if (!Regex.IsMatch(pin, @"^\d{6}$"))
         {
             cfg["pin"] = RandomNumberGenerator.GetInt32(1000000).ToString("D6");
+            pin = cfg["pin"]!.ToString();
             changed = true;
         }
         string pin2 = cfg["pin2"]?.ToString() ?? "";
@@ -122,7 +123,7 @@ static class Remote
             var cfg = Load();
             string pin;
             do { pin = RandomNumberGenerator.GetInt32(1000000).ToString("D6"); }
-            while (SameSecret(pin, cfg["pin"]!.ToString()));
+            while (SameSecret(pin, cfg["pin"]!.ToString()) || SameSecret(pin, cfg["pin2"]!.ToString()));
             cfg["pin"] = pin;
             ((JsonArray)cfg["tokens"]!).Clear();
             ((JsonArray)cfg["devices"]!).Clear();
