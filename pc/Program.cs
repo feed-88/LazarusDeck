@@ -59,7 +59,7 @@ sealed class TrayContext : ApplicationContext
         _autostart.Click += (_, _) => SetAutostart(_autostart.Checked);
 
         var pin2 = new ToolStripMenuItem("Gestione PIN 2", null, (_, _) => ShowPin2());
-        var pin3 = new ToolStripMenuItem("Gestione PIN 3") { Enabled = false };
+        var pin3 = new ToolStripMenuItem("Gestione PIN 3", null, (_, _) => ShowPin3());
 
         var menu = new ContextMenuStrip();
         menu.Items.Add(new ToolStripMenuItem("Apri pannello nel browser", null, (_, _) => OpenPanel()));
@@ -108,6 +108,12 @@ sealed class TrayContext : ApplicationContext
     void ShowPin2()
     {
         using var dialog = new Pin2Form();
+        dialog.ShowDialog();
+    }
+
+    void ShowPin3()
+    {
+        using var dialog = new Pin3Form();
         dialog.ShowDialog();
     }
 
