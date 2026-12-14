@@ -98,7 +98,7 @@ sealed class HttpRoutes
             // PIN rotation is an administrative action and must only be available on the PC itself.
             if (!local) { HttpServer.SendJson(ns, 403, new { error = "local only" }, close); return true; }
             string pin = Remote.RegeneratePin();
-            HttpServer.SendJson(ns, 200, new { pin, pairedCount = 0 }, close);
+            HttpServer.SendJson(ns, 200, new { pin, pairedCount = Remote.PairedCount() }, close);
         }
         else if (path == "/api/pair")
         {
