@@ -92,9 +92,11 @@ sealed class ConnectionInfoForm : Form
         _content.Controls.Add(header);
 
         _addresses = CreateCardTable();
+        _addresses.BackColor = Color.White;
         AddCard("INDIRIZZO PC", "▣", _addresses, 88);
 
         var pinTable = CreateCardTable();
+        pinTable.BackColor = Color.FromArgb(232, 243, 255);
         pinTable.ColumnCount = 2;
         pinTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         pinTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 170));
@@ -103,6 +105,7 @@ sealed class ConnectionInfoForm : Form
             AutoSize = true,
             Font = new Font("Consolas", 38f, FontStyle.Bold),
             ForeColor = TextColor,
+            BackColor = Color.FromArgb(232, 243, 255),
             Anchor = AnchorStyles.Left,
             Margin = new Padding(0, 0, 0, 0),
         };
@@ -113,6 +116,7 @@ sealed class ConnectionInfoForm : Form
         AddCard("PIN DI ACCESSO", "▣", pinTable, 112, true);
 
         var devicesTable = CreateCardTable();
+        devicesTable.BackColor = Color.White;
         devicesTable.ColumnCount = 2;
         devicesTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         devicesTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 220));
@@ -121,6 +125,7 @@ sealed class ConnectionInfoForm : Form
             Text = "Dispositivi associati",
             AutoSize = true,
             ForeColor = TextColor,
+            BackColor = Color.White,
             Font = new Font("Segoe UI", 13f),
             Anchor = AnchorStyles.Left,
             Margin = new Padding(0, 4, 0, 4),
@@ -130,6 +135,7 @@ sealed class ConnectionInfoForm : Form
             AutoSize = true,
             Font = new Font("Segoe UI", 16f, FontStyle.Bold),
             ForeColor = Blue,
+            BackColor = Color.White,
             Anchor = AnchorStyles.Right,
             Margin = new Padding(0, 4, 0, 4),
         };
@@ -238,7 +244,7 @@ sealed class ConnectionInfoForm : Form
             Dock = DockStyle.Top,
             ColumnCount = 1,
             RowCount = 2,
-            BackColor = Color.Transparent,
+            BackColor = highlighted ? Color.FromArgb(232, 243, 255) : Color.White,
             Margin = new Padding(0),
             MinimumSize = new Size(0, minHeight),
         };
@@ -249,6 +255,7 @@ sealed class ConnectionInfoForm : Form
             AutoSize = true,
             Font = new Font("Segoe UI", 10f, FontStyle.Bold),
             ForeColor = DeepBlue,
+            BackColor = highlighted ? Color.FromArgb(232, 243, 255) : Color.White,
             Margin = new Padding(0, 0, 0, 7),
         }, 0, 0);
         content.Margin = new Padding(0);
@@ -290,6 +297,7 @@ sealed class ConnectionInfoForm : Form
                 MaximumSize = new Size(390, 0),
                 Font = new Font("Consolas", 13f),
                 ForeColor = TextColor,
+                BackColor = Color.White,
                 Anchor = AnchorStyles.Left,
                 Margin = new Padding(0, 5, 8, 5),
             };
