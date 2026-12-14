@@ -103,7 +103,7 @@ sealed class Pin3Form : Form
         {
             if (MessageBox.Show("Generare un nuovo PIN? I dispositivi già associati resteranno collegati.",
                 "Rigenerazione PIN", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-            _pinValue.Text = FormatPin(Remote.RegeneratePin3());
+            _pinValue.Text = FormatPin(Remote.RegeneratePin());
         };
         var pinHint = new Label
         {
@@ -232,7 +232,7 @@ sealed class Pin3Form : Form
 
     void RefreshDevices()
     {
-        _pinValue.Text = FormatPin(Remote.GetPin3());
+        _pinValue.Text = FormatPin(Remote.GetPin());
         _countValue.Text = Remote.PairedCount().ToString();
         _devices.SuspendLayout();
         _devices.Controls.Clear();
