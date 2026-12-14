@@ -41,6 +41,23 @@ public class SharedStylesTests
     }
 
     [Fact]
+    public void DashboardAndSettings_UseTheSharedPageStructure()
+    {
+        string dashboard = ReadResource("panel.html");
+        string settings = ReadResource("settings.html");
+
+        Assert.Contains("tp-page-shell", dashboard);
+        Assert.Contains("tp-page-header", dashboard);
+        Assert.Contains("tp-page-actions", dashboard);
+        Assert.Contains("tp-page-intro", dashboard);
+        Assert.Contains("tp-page-card", dashboard);
+        Assert.Contains("tp-page-shell", settings);
+        Assert.Contains("tp-page-header", settings);
+        Assert.Contains("tp-page-intro", settings);
+        Assert.Contains("tp-page-card", settings);
+    }
+
+    [Fact]
     public void EmbeddedWebAssets_AvoidCssUnsupportedByAndroid44WebView()
     {
         // Android 4.4 (API 19) is the documented minimum and ships a Chromium 30 WebView,
