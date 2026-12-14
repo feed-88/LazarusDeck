@@ -45,8 +45,8 @@ Il numero di versione è indicato nel tag Git e nel titolo della release, non ne
 
 1. Scarica e avvia il file `TabPanel.exe` dalla release.
 2. Quando Windows Firewall lo richiede, consenti l'accesso sulle **reti private**.
-3. TabPanel compare nell'area di notifica, vicino all'orologio. Dal menu puoi aprire il pannello, visualizzare le informazioni di connessione (PIN e indirizzi di rete) oppure attivare l'avvio automatico con Windows.
-4. Per creare un nuovo PIN, apri la finestra delle informazioni di connessione e seleziona **Rigenera PIN**. L'operazione revoca tutte le associazioni esistenti.
+3. TabPanel compare nell'area di notifica, vicino all'orologio. Dal menu puoi aprire il pannello, gestire il PIN di associazione oppure attivare l'avvio automatico con Windows.
+4. Per cambiare il PIN di associazione, apri **Gestione PIN** dal menu dell'area di notifica e seleziona **Rigenera PIN**. Il nuovo PIN sarà richiesto per le associazioni future; i dispositivi già associati resteranno collegati.
 
 ### Tablet Android o TV
 
@@ -81,9 +81,9 @@ Per l'utilizzo normale è sufficiente scaricare i due file della release:
 
 Il PIN a sei cifre mostrato dall'agente Windows serve ad associare i dispositivi Android. All'avvio, l'app Android richiede il PIN prima di caricare il pannello, anche sui dispositivi che dispongono già di un token di associazione salvato.
 
-Ogni installazione associata dispone di una propria identità e di un token dedicato. L'agente Windows verifica il token rispetto al dispositivo a cui è associato. Se il token viene revocato o il PIN viene rigenerato, il dispositivo deve essere associato nuovamente.
+TabPanel utilizza un unico PIN a sei cifre per l'associazione: non esistono codici PIN 1, PIN 2 o PIN 3 separati. Ogni installazione associata dispone di una propria identità e di un token dedicato. L'agente Windows verifica il token rispetto al dispositivo a cui è associato. Un dispositivo deve essere associato nuovamente se viene revocato il suo token; la modifica del PIN non invalida i token dei dispositivi già associati.
 
-Per rigenerare il PIN, apri dalla tray di Windows la finestra delle informazioni di connessione (quella che mostra PIN e indirizzi di rete) e seleziona **Rigenera PIN**. Dopo la conferma, tutti i token dei dispositivi precedentemente associati vengono revocati: ogni dispositivo Android dovrà quindi essere associato nuovamente con il nuovo PIN.
+Per rigenerare il PIN, apri **Gestione PIN** dal menu dell'area di notifica di Windows e seleziona **Rigenera PIN**. Il nuovo PIN sarà utilizzato per le associazioni successive. I dispositivi già associati restano autorizzati e non devono essere associati nuovamente.
 
 I tentativi PIN errati sono limitati sia per dispositivo sia per indirizzo sorgente, così da rendere più difficile aggirare il limite cambiando identificativo del dispositivo.
 
@@ -96,7 +96,7 @@ I tentativi PIN errati sono limitati sia per dispositivo sia per indirizzo sorge
 - Le richieste POST provenienti dal browser vengono controllate per verificare l'origine e il contenuto JSON. La richiesta di associazione nativa Android ha un'eccezione circoscritta perché non invia gli header browser Origin/Referer; continua comunque a richiedere il PIN ed è soggetta al rate limiting.
 - L'endpoint di rigenerazione del PIN richiede una richiesta same-origin e una connessione/host loopback.
 - Le pagine web di sola consultazione e l'endpoint delle statistiche di sistema sono accessibili ai dispositivi sulla stessa rete locale e non richiedono l'associazione.
-- La rigenerazione del PIN revoca i token esistenti. Associa nuovamente soltanto dispositivi fidati usando il nuovo PIN.
+- TabPanel utilizza un solo PIN di associazione. La sua rigenerazione cambia il codice richiesto per le nuove associazioni, ma non revoca i token né scollega i dispositivi già associati.
 - L'app Android può avviare soltanto i giochi individuati dalla scansione: non accetta comandi o percorsi arbitrari.
 
 **Importante:** non esporre direttamente TabPanel a Internet e non utilizzarlo su reti non fidate. Il traffico HTTP sulla rete locale non è cifrato. La selezione LAN è volutamente semplice: include le schede Ethernet/Wi-Fi attive con indirizzi IPv4 privati RFC 1918, senza analizzare i nomi delle schede né rilevare le VPN. Una VPN che espone un indirizzo di questo tipo tramite un'interfaccia Ethernet/Wi-Fi potrebbe quindi essere inclusa.
