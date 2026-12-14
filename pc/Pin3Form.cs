@@ -1,6 +1,6 @@
 namespace TabPanel;
 
-/// <summary>PIN 3 management and the shared paired-device list.</summary>
+/// <summary>PIN management and the shared paired-device list.</summary>
 sealed class Pin3Form : Form
 {
     readonly Label _pinValue;
@@ -16,7 +16,7 @@ sealed class Pin3Form : Form
 
     public Pin3Form()
     {
-        Text = "TabPanel - Gestione PIN 3";
+        Text = "TabPanel - Gestione PIN";
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -34,7 +34,7 @@ sealed class Pin3Form : Form
         };
         var title = new Label
         {
-            Text = "Gestione PIN 3",
+            Text = "Gestione PIN",
             Location = new Point(28, 7),
             AutoSize = true,
             Font = new Font("Segoe UI", 21f, FontStyle.Bold),
@@ -69,7 +69,7 @@ sealed class Pin3Form : Form
         };
         var infoText = new Label
         {
-            Text = "Il PIN 3 permette di associare nuovi dispositivi a TabPanel con un codice dedicato.",
+            Text = "Il PIN permette di associare nuovi dispositivi a TabPanel in modo semplice e sicuro.",
             Location = new Point(64, 8),
             Size = new Size(630, 46),
             TextAlign = ContentAlignment.MiddleLeft,
@@ -79,7 +79,7 @@ sealed class Pin3Form : Form
         info.Controls.AddRange(new Control[] { infoMark, infoText });
 
         var pinCard = CreateCard(new Point(24, 174), new Size(452, 144));
-        var pinCaption = Caption("PIN 3 ATTUALE", 18, 15);
+        var pinCaption = Caption("PIN ATTUALE", 18, 15);
         _pinValue = new Label
         {
             Location = new Point(18, 48),
@@ -101,8 +101,8 @@ sealed class Pin3Form : Form
         regenerate.FlatAppearance.BorderSize = 0;
         regenerate.Click += (_, _) =>
         {
-            if (MessageBox.Show("Generare un nuovo PIN 3? I dispositivi già associati resteranno collegati.",
-                "Rigenerazione PIN 3", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (MessageBox.Show("Generare un nuovo PIN? I dispositivi già associati resteranno collegati.",
+                "Rigenerazione PIN", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             _pinValue.Text = FormatPin(Remote.RegeneratePin3());
         };
         var pinHint = new Label
