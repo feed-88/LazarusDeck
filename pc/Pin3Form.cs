@@ -29,13 +29,13 @@ sealed class Pin3Form : Form
         var header = new Panel
         {
             Location = new Point(0, 0),
-            Size = new Size(760, 76),
+            Size = new Size(760, 82),
             BackColor = Navy,
         };
         var title = new Label
         {
             Text = "Gestione PIN 3",
-            Location = new Point(28, 17),
+            Location = new Point(28, 7),
             AutoSize = true,
             Font = new Font("Segoe UI", 21f, FontStyle.Bold),
             ForeColor = Color.White,
@@ -43,7 +43,7 @@ sealed class Pin3Form : Form
         var subtitle = new Label
         {
             Text = "Associazione e gestione dei dispositivi",
-            Location = new Point(30, 49),
+            Location = new Point(30, 47),
             AutoSize = true,
             Font = new Font("Segoe UI", 9f),
             ForeColor = Color.FromArgb(218, 231, 248),
@@ -60,18 +60,18 @@ sealed class Pin3Form : Form
         var infoMark = new Label
         {
             Text = "i",
-            Location = new Point(17, 12),
+            Location = new Point(17, 13),
             Size = new Size(34, 34),
             TextAlign = ContentAlignment.MiddleCenter,
-            Font = new Font("Segoe UI", 17f, FontStyle.Bold),
+            Font = new Font("Segoe UI", 14f, FontStyle.Bold),
             ForeColor = Color.White,
             BackColor = Blue,
         };
         var infoText = new Label
         {
             Text = "Il PIN 3 permette di associare nuovi dispositivi a TabPanel con un codice dedicato.",
-            Location = new Point(64, 10),
-            Size = new Size(630, 42),
+            Location = new Point(64, 8),
+            Size = new Size(630, 46),
             TextAlign = ContentAlignment.MiddleLeft,
             Font = new Font("Segoe UI", 10f),
             ForeColor = Navy,
@@ -119,15 +119,15 @@ sealed class Pin3Form : Form
         var countCaption = Caption("DISPOSITIVI ASSOCIATI", 18, 15);
         _countValue = new Label
         {
-            Location = new Point(18, 43),
+            Location = new Point(18, 39),
             AutoSize = true,
-            Font = new Font("Segoe UI", 32f, FontStyle.Bold),
+            Font = new Font("Segoe UI", 27f, FontStyle.Bold),
             ForeColor = TextColor,
         };
         var countHint = new Label
         {
             Text = "Dispositivi autorizzati",
-            Location = new Point(20, 99),
+            Location = new Point(20, 96),
             AutoSize = true,
             Font = new Font("Segoe UI", 8.5f),
             ForeColor = Muted,
