@@ -30,6 +30,14 @@ static class Remote
             cfg["pin"] = RandomNumberGenerator.GetInt32(1000000).ToString("D6");
             changed = true;
         }
+        string pin2 = cfg["pin2"]?.ToString() ?? "";
+        if (!Regex.IsMatch(pin2, @"^\d{6}$") || SameSecret(pin2, pin))
+        {
+            do { pin2 = RandomNumberGenerator.GetInt32(1000000).ToString("D6"); }
+            while (SameSecret(pin2, pin));
+            cfg["pin2"] = pin2;
+            changed = true;
+        }
         if (cfg["tokens"] is not JsonArray)
         {
             cfg["tokens"] = new JsonArray();
@@ -53,6 +61,50 @@ static class Remote
     }
 
     public static string GetPin() { lock (Lock) return Load()["pin"]!.ToString(); }
+    public static string GetPin2() { lock (Lock) return Load()["pin2"]!.ToString(); }
+
+    public static string RegeneratePin2()
+    {
+        lock (Lock)
+        {
+            var cfg = Load();
+            string pin;
+            do { pin = RandomNumberGenerator.GetInt32(1000000).ToString("D6"); }
+            while (SameSecret(pin, cfg["pin"]!.ToString()) || SameSecret(pin, cfg["pin2"]!.ToString()));
+            cfg["pin2"] = pin;
+            Save(cfg);
+            PairingAttempts.ClearAll();
+            return pin;
+        }
+    }
+
+    public static IReadOnlyList<string> PairedDevices()
+    {
+        lock (Lock)
+        {
+            var cfg = Load();
+            return ((JsonArray)cfg["devices"]!).Select(d => d?["id"]?.ToString() ?? "")
+                .Where(id => id.Length > 0).ToArray();
+        }
+    }
+
+    public static bool RemovePairedDevice(string deviceId)
+    {
+        lock (Lock)
+        {
+            var cfg = Load();
+            var devices = (JsonArray)cfg["devices"]!;
+            bool removed = false;
+            for (int i = devices.Count - 1; i >= 0; i--)
+            {
+                if (string.Equals(devices[i]?["id"]?.ToString(), deviceId, StringComparison.OrdinalIgnoreCase))
+                { devices.RemoveAt(i); removed = true; }
+            }
+            if (removed) Save(cfg);
+            return removed;
+        }
+    }
+
     public static int PairedCount()
     {
         lock (Lock)
@@ -100,7 +152,8 @@ static class Remote
             if (PairingAttempts.IsLocked(deviceKey, now) || PairingAttempts.IsLocked(addressKey, now))
                 return "locked";
             var cfg = Load();
-            if (!SameSecret(pin, cfg["pin"]!.ToString()))
+            if (!SameSecret(pin, cfg["pin"]!.ToString()) &&
+                !SameSecret(pin, cfg["pin2"]!.ToString()))
             {
                 PairingAttempts.RegisterFailure(deviceKey, now);
                 PairingAttempts.RegisterFailure(addressKey, now);
