@@ -8,7 +8,7 @@
 h1{font-size:30px;margin:9px 0 8px} .lead{color:#929eae;font-size:15px;line-height:1.6;margin:0 0 28px}
 .card{background:#141b24;border:1px solid #263243;border-radius:13px;padding:22px;margin:16px 0;max-width:760px}
 .card h2{font-size:18px;margin:0 0 8px}.muted{color:#929eae;font-size:13px;line-height:1.6}
-.choice{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}.choice button,.linkbtn{border:1px solid #344256;background:#202b39;color:#e6edf3;border-radius:9px;padding:12px 17px;font-size:14px;cursor:pointer;text-decoration:none}
+.choice{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin-top:16px}.choice button,.choice label{margin:0 10px 10px 0}.choice button,.linkbtn{border:1px solid #344256;background:#202b39;color:#e6edf3;border-radius:9px;padding:12px 17px;font-size:14px;cursor:pointer;text-decoration:none}
 .choice button.active{border-color:#58a6ff;background:#123d79}.choice label{display:flex;align-items:center;gap:7px;border:1px solid #344256;background:#202b39;color:#e6edf3;border-radius:9px;padding:10px 12px;font-size:14px}.choice input{accent-color:#58a6ff;cursor:pointer;pointer-events:auto;opacity:1}.choice label{cursor:pointer;pointer-events:auto}body.light .choice label{background:#f3f5f8;color:#20242b;border-color:#cbd3dd}.status{margin-top:14px;color:#4bd18b;font-size:13px;min-height:18px}
 .row{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid #263243}.row:last-child{border-bottom:0}.value{color:#aab7c8;text-align:right;overflow-wrap:anywhere}
 a{color:#65b8ff}
@@ -24,10 +24,10 @@ body.light{background-color:#eef2f7!important;background-image:radial-gradient(e
 </style><!-- TP_SHARED_STYLES -->
 </head><body>
 <!-- SIDEBAR -->
-<main id="content"><div class="eyebrow">TabPanel</div><h1>Impostazioni</h1><p class="lead">Personalizza l’aspetto di TabPanel. Le preferenze vengono salvate su questo dispositivo.</p>
-<section class="card"><h2>Tema</h2><p class="muted">Scegli l’aspetto dell’interfaccia. La scelta viene applicata anche alle altre sezioni di TabPanel.</p>
+<main id="content" class="tp-page-shell"><div class="tp-page-header tp-settings-header"><span class="tp-settings-brand">TabPanel</span><div class="tp-page-actions"><span class="tp-settings-meta">Preferenze locali</span></div></div><header class="tp-page-intro"><div class="tp-page-eyebrow">PERSONALIZZAZIONE</div><h1 class="tp-page-title">Impostazioni</h1><p class="tp-page-description">Personalizza l’aspetto di TabPanel e scegli quali informazioni visualizzare nel pannello principale.</p></header>
+<section class="card tp-page-card"><h2>Tema</h2><p class="muted">Scegli l’aspetto dell’interfaccia. La scelta viene applicata anche alle altre sezioni di TabPanel.</p>
 <div class="choice"><button type="button" id="dark">Scuro</button><button type="button" id="light">Chiaro</button></div><div class="status" id="saved" aria-live="polite"></div></section>
-<section class="card"><h2>Schede del pannello</h2><p class="muted">Scegli quali schede visualizzare nel pannello principale. Le modifiche vengono salvate su questo dispositivo.</p>
+<section class="card tp-page-card"><h2>Schede del pannello</h2><p class="muted">Scegli quali schede visualizzare nel pannello principale. Le modifiche vengono salvate su questo dispositivo.</p>
 <div class="choice" id="card-options">
 <label><input type="checkbox" data-card="sum"> Riepilogo</label>
 <label><input type="checkbox" data-card="cpu"> CPU</label>
@@ -38,7 +38,7 @@ body.light{background-color:#eef2f7!important;background-image:radial-gradient(e
 <label><input type="checkbox" data-card="dio"> Disco (I/O)</label>
 <label><input type="checkbox" data-card="dsk"> Spazio dischi</label>
 </div><div class="status" id="cards-saved" aria-live="polite"></div></section>
-<section class="card"><h2>Menu laterale</h2><p class="muted">Puoi ridurre il menu usando il controllo in basso a sinistra. La preferenza viene mantenuta tra le pagine.</p></section></main>
+<section class="card tp-page-card"><h2>Menu laterale</h2><p class="muted">Puoi ridurre il menu usando il controllo in basso a sinistra. La preferenza viene mantenuta tra le pagine.</p></section></main>
 <script>
 (function(){
   var dark=document.getElementById('dark');
