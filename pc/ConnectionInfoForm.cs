@@ -13,13 +13,33 @@ sealed class ConnectionInfoForm : Form
     {
         _port = port;
 
+        var addresses = GetAddresses();
+        var addressLines = addresses.Split(Environment.NewLine).Length;
+        var workingArea = Screen.PrimaryScreen?.WorkingArea ?? new Rectangle(0, 0, 1024, 768);
+        const int horizontalPadding = 24;
+        const int addressTop = 94;
+        const int footerHeight = 126;
+        const int minimumAddressHeight = 42;
+        const int lineHeight = 23;
+
+        // Grow the dialog to show every address when possible. On shorter screens,
+        // keep the window within the work area and let the address field scroll.
+        var maxAddressHeight = Math.Max(minimumAddressHeight,
+            workingArea.Height - addressTop - footerHeight - 70);
+        var addressHeight = Math.Min(Math.Max(minimumAddressHeight, addressLines * lineHeight + 8),
+            maxAddressHeight);
+        var pinCaptionY = addressTop + addressHeight + 18;
+        var pinValueY = pinCaptionY + 20;
+        var dialogHeight = pinValueY + 66;
+
         Text = "TabPanel - Gestione PIN 1";
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
         ShowInTaskbar = false;
-        ClientSize = new Size(480, 300);
+        ClientSize = new Size(520, dialogHeight);
+        MaximumSize = new Size(workingArea.Width, workingArea.Height);
         Font = new Font("Segoe UI", 10f);
         BackColor = Color.White;
 
@@ -29,25 +49,31 @@ sealed class ConnectionInfoForm : Form
             Font = new Font("Segoe UI", 17f, FontStyle.Bold),
             ForeColor = Color.FromArgb(20, 45, 80),
             AutoSize = true,
-            Location = new Point(24, 20),
+            Location = new Point(horizontalPadding, 20),
         };
 
-        var ipCaption = CreateCaption("INDIRIZZO IP DEL PC", 24, 70);
-        var ipValue = new Label
+        var ipCaption = CreateCaption("INDIRIZZO IP DEL PC", horizontalPadding, 70);
+        var ipValue = new TextBox
         {
-            AutoSize = false,
-            Location = new Point(24, 94),
-            Size = new Size(432, 58),
+            Multiline = true,
+            ReadOnly = true,
+            TabStop = false,
+            WordWrap = false,
+            ScrollBars = ScrollBars.Vertical,
+            BorderStyle = BorderStyle.FixedSingle,
+            Location = new Point(horizontalPadding, addressTop),
+            Size = new Size(472, addressHeight),
             Font = new Font("Consolas", 10.5f),
             ForeColor = Color.FromArgb(35, 48, 65),
-            Text = GetAddresses(),
+            BackColor = Color.FromArgb(248, 250, 252),
+            Text = addresses,
         };
 
-        var pinCaption = CreateCaption("PIN", 24, 164);
+        var pinCaption = CreateCaption("PIN", horizontalPadding, pinCaptionY);
         var pinValue = new Label
         {
             AutoSize = true,
-            Location = new Point(24, 184),
+            Location = new Point(horizontalPadding, pinValueY),
             Font = new Font("Consolas", 25f, FontStyle.Bold),
             ForeColor = Color.FromArgb(17, 91, 174),
             Text = FormatPin(Remote.GetPin()),
@@ -56,7 +82,7 @@ sealed class ConnectionInfoForm : Form
         var countValue = new Label
         {
             AutoSize = true,
-            Location = new Point(260, 193),
+            Location = new Point(270, pinValueY + 10),
             Font = new Font("Segoe UI", 10.5f),
             ForeColor = Color.FromArgb(35, 48, 65),
             Text = "Dispositivi associati: " + Remote.PairedCount(),
@@ -67,7 +93,7 @@ sealed class ConnectionInfoForm : Form
             Text = "OK",
             DialogResult = DialogResult.OK,
             Size = new Size(100, 34),
-            Location = new Point(356, 246),
+            Location = new Point(396, dialogHeight - 48),
             Font = new Font("Segoe UI", 10f, FontStyle.Bold),
             BackColor = Color.FromArgb(17, 91, 174),
             ForeColor = Color.White,
