@@ -45,8 +45,8 @@ The version number is included in the Git tag and release title, not in the down
 
 1. Download and run `TabPanel.exe` from the release.
 2. When Windows Firewall prompts you, allow access on **private networks**.
-3. TabPanel appears in the system tray, near the clock. Open its menu to launch the panel, show the connection information (PIN and network addresses), or enable startup with Windows.
-4. To create a new PIN, open the connection information window and choose **Regenerate PIN**. This revokes all existing device pairings.
+3. TabPanel appears in the system tray, near the clock. Open its menu to launch the panel, manage the pairing PIN, or enable startup with Windows.
+4. To change the pairing PIN, open **Gestione PIN** from the tray menu and choose **Regenerate PIN**. The new PIN is required for future pairings; devices already paired remain connected.
 
 ### Android tablet or TV
 
@@ -81,9 +81,9 @@ For normal use, simply download the two release files:
 
 The six-digit PIN shown by the Windows agent is used to pair Android devices. At startup, the Android app prompts for the PIN before loading the panel, including on devices that already have a saved pairing token.
 
-Each paired installation has its own device identity and token. The Windows agent validates the token against the associated device. If a token is revoked or the PIN is regenerated, the device must pair again.
+TabPanel uses a single six-digit PIN for pairing; there are no separate PIN 1, PIN 2 or PIN 3 codes. Each paired installation has its own device identity and token. The Windows agent validates the token against the associated device. A device must pair again if its own token is revoked; changing the PIN does not invalidate existing device tokens.
 
-To regenerate the PIN, open the Windows tray connection information window (the one showing the PIN and network addresses) and select **Regenerate PIN**. Confirming the operation revokes all previously paired device tokens; every Android device must then be paired again with the new PIN.
+To regenerate the PIN, open **Gestione PIN** from the Windows tray menu and select **Regenerate PIN**. The new PIN is used for devices paired from that point onward. Devices already associated remain authorized and do not need to pair again.
 
 Failed PIN attempts are rate-limited per device and also by source address to make it harder to bypass the limit by changing device identifiers.
 
@@ -96,7 +96,7 @@ Failed PIN attempts are rate-limited per device and also by source address to ma
 - Browser-based POST requests are checked for same-origin context and JSON content. The native Android pairing request has a narrowly scoped exception because it does not send browser Origin/Referer headers; it still requires the PIN and is rate-limited.
 - The PIN reset endpoint requires a same-origin request and a loopback host/connection.
 - Read-only web pages and the system statistics endpoint are accessible to devices on the same local network and do not require pairing.
-- Regenerating the PIN revokes existing device tokens. Pair trusted devices again using the new PIN.
+- TabPanel has one pairing PIN. Regenerating it changes the code required for new pairings but does not revoke tokens or disconnect devices already paired.
 - The Android app can launch only games discovered by the installed-game scan; it does not accept arbitrary commands or paths.
 
 **Important:** do not expose TabPanel directly to the internet or use it on an untrusted network. HTTP traffic on the LAN is not encrypted, so use a trusted network. LAN selection is intentionally simple: active Ethernet/Wi-Fi adapters with RFC 1918 private IPv4 addresses are included, without inspecting adapter names or detecting VPNs. A VPN that exposes such an address through an Ethernet/Wi-Fi interface may therefore be included.
