@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using System.Net;
-using System.Net.Sockets;
 using System.Reflection;
 using Microsoft.Win32;
 
@@ -62,7 +60,7 @@ sealed class TrayContext : ApplicationContext
 
         var menu = new ContextMenuStrip();
         menu.Items.Add(new ToolStripMenuItem("Apri pannello nel browser", null, (_, _) => OpenPanel()));
-        menu.Items.Add(new ToolStripMenuItem("Mostra PIN e indirizzi", null, (_, _) => ShowInfo()));
+        menu.Items.Add(new ToolStripMenuItem("Gestione PIN", null, (_, _) => ShowPin3()));
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(_autostart);
         menu.Items.Add(new ToolStripSeparator());
@@ -75,7 +73,7 @@ sealed class TrayContext : ApplicationContext
             ContextMenuStrip = menu,
             Visible = true,
         };
-        _icon.MouseDoubleClick += (_, e) => { if (e.Button == MouseButtons.Left) ShowInfo(); };
+        _icon.MouseDoubleClick += (_, e) => { if (e.Button == MouseButtons.Left) ShowPin3(); };
         _icon.BalloonTipTitle = "TabPanel attivo";
         _icon.BalloonTipText = "Sul tablet apri " + url;
         _icon.ShowBalloonTip(4000);
@@ -96,9 +94,9 @@ sealed class TrayContext : ApplicationContext
         try { Process.Start(new ProcessStartInfo($"http://localhost:{_port}/") { UseShellExecute = true }); } catch { }
     }
 
-    void ShowInfo()
+    void ShowPin3()
     {
-        using var dialog = new ConnectionInfoForm(_port);
+        using var dialog = new Pin3Form();
         dialog.ShowDialog();
     }
 
