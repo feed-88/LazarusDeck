@@ -53,6 +53,8 @@ public class SharedStylesTests
         Assert.Contains("tp-page-intro", dashboard);
         Assert.Contains("tp-page-card", dashboard);
         Assert.Contains("id=\"tp-connection\"", dashboard);
+        Assert.DoesNotContain("$('title').textContent", dashboard);
+        Assert.Contains("function setConnection(online,host)", dashboard);
         Assert.Contains("id=\"clock\"", dashboard);
         Assert.Contains("id=\"bReset\"", dashboard);
         Assert.Contains("id=\"sum\"", dashboard);
