@@ -40,6 +40,7 @@ Questo documento definisce le regole di sviluppo per mantenere TabPanel affidabi
 
 - Keep Windows and Android behavior aligned with the documented feature set and supported environments.
 - Consider touch, different screen sizes and Android TV remote navigation when changing shared web UI.
+- Follow [the shared web layout guide](WEB_UI_LAYOUT.md) when adding or migrating pages; keep page-specific controls and behavior in their owning page.
 - Preserve accessibility and clear error states. Do not make a control appear available if the corresponding operation cannot be performed.
 - Changes to permissions, firewall requirements, startup behavior, discovery, pairing or installation steps must be reflected in both user-facing READMEs.
 - Do not claim support for operating systems, devices, launchers or hardware sensors that have not been verified.
