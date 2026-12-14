@@ -24,29 +24,18 @@ static class Remote
         try { cfg = JsonNode.Parse(File.ReadAllText(ConfigFile)) as JsonObject ?? new JsonObject(); }
         catch { cfg = new JsonObject(); }
         bool changed = false;
-        string pin = cfg["pin"]?.ToString() ?? "";
+        // Migra il PIN 3 esistente come unico PIN, così il codice mostrato
+        // prima dell'aggiornamento continua a funzionare. I vecchi PIN 1 e 2
+        // vengono eliminati e non sono più accettati.
+        string pin = cfg["pin3"]?.ToString() ?? cfg["pin"]?.ToString() ?? "";
         if (!Regex.IsMatch(pin, @"^\d{6}$"))
         {
-            cfg["pin"] = RandomNumberGenerator.GetInt32(1000000).ToString("D6");
-            pin = cfg["pin"]!.ToString();
+            pin = RandomNumberGenerator.GetInt32(1000000).ToString("D6");
             changed = true;
         }
-        string pin2 = cfg["pin2"]?.ToString() ?? "";
-        if (!Regex.IsMatch(pin2, @"^\d{6}$") || SameSecret(pin2, pin))
-        {
-            do { pin2 = RandomNumberGenerator.GetInt32(1000000).ToString("D6"); }
-            while (SameSecret(pin2, pin));
-            cfg["pin2"] = pin2;
-            changed = true;
-        }
-        string pin3 = cfg["pin3"]?.ToString() ?? "";
-        if (!Regex.IsMatch(pin3, @"^\d{6}$") || SameSecret(pin3, pin) || SameSecret(pin3, pin2))
-        {
-            do { pin3 = RandomNumberGenerator.GetInt32(1000000).ToString("D6"); }
-            while (SameSecret(pin3, pin) || SameSecret(pin3, pin2));
-            cfg["pin3"] = pin3;
-            changed = true;
-        }
+        cfg["pin"] = pin;
+        cfg.Remove("pin2");
+        cfg.Remove("pin3");
         if (cfg["tokens"] is not JsonArray)
         {
             cfg["tokens"] = new JsonArray();
@@ -70,37 +59,18 @@ static class Remote
     }
 
     public static string GetPin() { lock (Lock) return Load()["pin"]!.ToString(); }
-    public static string GetPin2() { lock (Lock) return Load()["pin2"]!.ToString(); }
-    public static string GetPin3() { lock (Lock) return Load()["pin3"]!.ToString(); }
 
-    public static string RegeneratePin3()
+    /// <summary>Changes the only pairing PIN without disconnecting already paired devices.</summary>
+    public static string RegeneratePin()
     {
         lock (Lock)
         {
             var cfg = Load();
+            string previousPin = cfg["pin"]!.ToString();
             string pin;
             do { pin = RandomNumberGenerator.GetInt32(1000000).ToString("D6"); }
-            while (SameSecret(pin, cfg["pin"]!.ToString()) ||
-                   SameSecret(pin, cfg["pin2"]!.ToString()) ||
-                   SameSecret(pin, cfg["pin3"]!.ToString()));
-            cfg["pin3"] = pin;
-            Save(cfg);
-            PairingAttempts.ClearAll();
-            return pin;
-        }
-    }
-
-    public static string RegeneratePin2()
-    {
-        lock (Lock)
-        {
-            var cfg = Load();
-            string pin;
-            do { pin = RandomNumberGenerator.GetInt32(1000000).ToString("D6"); }
-            while (SameSecret(pin, cfg["pin"]!.ToString()) ||
-                   SameSecret(pin, cfg["pin2"]!.ToString()) ||
-                   SameSecret(pin, cfg["pin3"]!.ToString()));
-            cfg["pin2"] = pin;
+            while (SameSecret(pin, previousPin));
+            cfg["pin"] = pin;
             Save(cfg);
             PairingAttempts.ClearAll();
             return pin;
@@ -143,24 +113,6 @@ static class Remote
         }
     }
 
-    /// <summary>Creates a new pairing PIN and revokes every previously issued device token.</summary>
-    public static string RegeneratePin()
-    {
-        lock (Lock)
-        {
-            var cfg = Load();
-            string pin;
-            do { pin = RandomNumberGenerator.GetInt32(1000000).ToString("D6"); }
-            while (SameSecret(pin, cfg["pin"]!.ToString()) || SameSecret(pin, cfg["pin2"]!.ToString()));
-            cfg["pin"] = pin;
-            ((JsonArray)cfg["tokens"]!).Clear();
-            ((JsonArray)cfg["devices"]!).Clear();
-            Save(cfg);
-            PairingAttempts.ClearAll();
-            return pin;
-        }
-    }
-
     static bool SameSecret(string a, string b)
     {
         byte[] x = Encoding.UTF8.GetBytes(a), y = Encoding.UTF8.GetBytes(b);
@@ -181,9 +133,7 @@ static class Remote
             if (PairingAttempts.IsLocked(deviceKey, now) || PairingAttempts.IsLocked(addressKey, now))
                 return "locked";
             var cfg = Load();
-            if (!SameSecret(pin, cfg["pin"]!.ToString()) &&
-                !SameSecret(pin, cfg["pin2"]!.ToString()) &&
-                !SameSecret(pin, cfg["pin3"]!.ToString()))
+            if (!SameSecret(pin, cfg["pin"]!.ToString()))
             {
                 PairingAttempts.RegisterFailure(deviceKey, now);
                 PairingAttempts.RegisterFailure(addressKey, now);
