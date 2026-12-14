@@ -40,7 +40,7 @@ static class Remote
             changed = true;
         }
         string pin3 = cfg["pin3"]?.ToString() ?? "";
-        if (!Regex.IsMatch(pin3, @"^\\d{6}$") || SameSecret(pin3, pin) || SameSecret(pin3, pin2))
+        if (!Regex.IsMatch(pin3, @"^\d{6}$") || SameSecret(pin3, pin) || SameSecret(pin3, pin2))
         {
             do { pin3 = RandomNumberGenerator.GetInt32(1000000).ToString("D6"); }
             while (SameSecret(pin3, pin) || SameSecret(pin3, pin2));
@@ -97,7 +97,9 @@ static class Remote
             var cfg = Load();
             string pin;
             do { pin = RandomNumberGenerator.GetInt32(1000000).ToString("D6"); }
-            while (SameSecret(pin, cfg["pin"]!.ToString()) || SameSecret(pin, cfg["pin2"]!.ToString()));
+            while (SameSecret(pin, cfg["pin"]!.ToString()) ||
+                   SameSecret(pin, cfg["pin2"]!.ToString()) ||
+                   SameSecret(pin, cfg["pin3"]!.ToString()));
             cfg["pin2"] = pin;
             Save(cfg);
             PairingAttempts.ClearAll();
