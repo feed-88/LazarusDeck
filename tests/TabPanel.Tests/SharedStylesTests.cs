@@ -45,6 +45,7 @@ public class SharedStylesTests
     {
         string dashboard = ReadResource("panel.html");
         string settings = ReadResource("settings.html");
+        Assert.DoesNotContain("gap:", settings);
 
         Assert.Contains("tp-page-shell", dashboard);
         Assert.Contains("tp-page-header", dashboard);
