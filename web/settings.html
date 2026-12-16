@@ -93,7 +93,7 @@ body.light{background-color:#eef2f7!important;background-image:radial-gradient(e
     }
     orderHost.innerHTML=html;
   }
-  function resetDashboard(){
+  function restoreDashboardDefaults(){
     dashboardOrder=defaultOrder.slice(0);
     saveHidden({});
     syncCheckboxes();
@@ -111,7 +111,7 @@ body.light{background-color:#eef2f7!important;background-image:radial-gradient(e
     dashboardOrder.splice(next,0,id);
     saveOrder();
   };
-  resetDashboard.onclick=resetDashboard;
+  resetDashboard.onclick=restoreDashboardDefaults;
 
   function getValue(key,fallback){
     try { var value=localStorage.getItem(key); return value===null?fallback:value; }
