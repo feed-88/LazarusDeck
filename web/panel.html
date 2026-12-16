@@ -208,6 +208,27 @@ function applyHidden(){
   var els=document.querySelectorAll('[data-c]'),i;
   for(i=0;i<els.length;i++)els[i].style.display=hidden[els[i].getAttribute('data-c')]?'none':'';
 }
+var DEFAULT_ORDER=['cpu','cor','gpu','ram','net','dio','dsk'];
+function readDashboardConfig(){
+  var raw=lsGet('tp_dashboard_config',''),cfg,order=[],seen={},i,id;
+  try{cfg=raw?JSON.parse(raw):null;}catch(e){cfg=null;}
+  if(cfg&&cfg.version===1&&cfg.order&&typeof cfg.order.length==='number'){
+    for(i=0;i<cfg.order.length;i++){
+      id=cfg.order[i];
+      if(DEFAULT_ORDER.indexOf(id)>=0&&!seen[id]){order.push(id);seen[id]=1;}
+    }
+  }
+  for(i=0;i<DEFAULT_ORDER.length;i++)if(!seen[DEFAULT_ORDER[i]])order.push(DEFAULT_ORDER[i]);
+  return order;
+}
+function applyDashboardOrder(){
+  var order=readDashboardConfig(),container=$('detail'),i,card;
+  for(i=0;i<order.length;i++){
+    card=$('d_'+order[i]);
+    if(card&&card.parentNode===container)container.appendChild(card);
+  }
+}
+applyDashboardOrder();
 /* ---------- theme ---------- */
 var TH={dark:{grid:'#2a3442',txt:'#8b98a5'},light:{grid:'#d0d7de',txt:'#57606a'}},theme=lsGet('tp_theme','dark');
 function applyTheme(){var classes=document.body.className.replace(/\s*light/g,'').replace(/\s*tp-sidebar-collapsed/g,'');var collapsed=document.body.className.indexOf('tp-sidebar-collapsed')>=0;document.body.className=classes+(theme==='light'?' light':'')+(collapsed?' tp-sidebar-collapsed':'');}
