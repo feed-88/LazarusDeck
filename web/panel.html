@@ -239,6 +239,7 @@ if(window.addEventListener){
       hidden=readHidden();
       applyHidden();
     }
+    if(!event.key||event.key==='tp_dashboard_config')applyDashboardOrder();
     if(!event.key||event.key==='tp_theme'){
       theme=lsGet('tp_theme','dark')==='light'?'light':'dark';
       applyTheme();
