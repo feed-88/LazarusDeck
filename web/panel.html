@@ -204,10 +204,10 @@ function writeDashboardConfig(config){
   config={version:2,order:config.order.slice(0),hidden:hidden};
   try{
     localStorage.setItem('tp_dashboard_config',JSON.stringify(config));
-    localStorage.setItem('tp_hide',hidden.join(','));
-    dashboardConfig={version:2,order:config.order.slice(0),hidden:dashboardConfig.hidden};
-    return true;
   }catch(e){return false;}
+  try{localStorage.setItem('tp_hide',hidden.join(','));}catch(ignore){}
+  dashboardConfig={version:2,order:config.order.slice(0),hidden:dashboardConfig.hidden};
+  return true;
 }
 var dashboardConfig=normalizeDashboardConfig();
 var hidden=dashboardConfig.hidden;
