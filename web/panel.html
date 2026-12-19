@@ -168,20 +168,51 @@ var POLL=1000,N=300;
 function $(id){return document.getElementById(id);}
 function pad(n){return n<10?'0'+n:''+n;}
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}}
-function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
 function f1(v){return (Math.round(v*10)/10).toFixed(1);}
 function fmtBytes(b){var u=['B','KB','MB','GB','TB'],i=0;while(b>=1024&&i<4){b/=1024;i++;}return (i>1?b.toFixed(1):Math.round(b))+' '+u[i];}
 function fmtRate(b){return fmtBytes(b)+'/s';}
 function color(p){return p>85?'#f85149':(p>65?'#d29922':'#3fb950');}
 
 var CARDS=[['sum','Riepilogo'],['cpu','CPU'],['cor','Core CPU'],['gpu','GPU'],['ram','RAM'],['net','Rete'],['dio','Disco (I/O)'],['dsk','Spazio dischi']];
-var hidden={};
-function readHidden(){
-  var result={},raw=lsGet('tp_hide',''),items=raw?raw.split(','):[];
-  for(var i=0;i<items.length;i++)if(items[i])result[items[i]]=1;
-  return result;
+var DEFAULT_ORDER=['cpu','cor','gpu','ram','net','dio','dsk'];
+var DASHBOARD_KEYS=['sum','cpu','cor','gpu','ram','net','dio','dsk'];
+function normalizeDashboardConfig(){
+  var raw=lsGet('tp_dashboard_config',''),cfg=null,order=[],hidden={},seen={},i,id,legacy;
+  try{cfg=raw?JSON.parse(raw):null;}catch(e){cfg=null;}
+  if(cfg&&(cfg.version===1||cfg.version===2)&&cfg.order&&typeof cfg.order.length==='number'){
+    for(i=0;i<cfg.order.length;i++){
+      id=cfg.order[i];
+      if(DEFAULT_ORDER.indexOf(id)>=0&&!seen[id]){order.push(id);seen[id]=1;}
+    }
+  }
+  for(i=0;i<DEFAULT_ORDER.length;i++)if(!seen[DEFAULT_ORDER[i]])order.push(DEFAULT_ORDER[i]);
+  if(cfg&&cfg.version===2&&cfg.hidden&&typeof cfg.hidden.length==='number'){
+    for(i=0;i<cfg.hidden.length;i++){
+      id=cfg.hidden[i];
+      if(DASHBOARD_KEYS.indexOf(id)>=0)hidden[id]=1;
+    }
+  }else{
+    legacy=lsGet('tp_hide','').split(',');
+    for(i=0;i<legacy.length;i++)if(DASHBOARD_KEYS.indexOf(legacy[i])>=0)hidden[legacy[i]]=1;
+  }
+  return {version:2,order:order,hidden:hidden};
 }
-hidden=readHidden();
+function writeDashboardConfig(config){
+  var hidden=[],i,id;
+  for(i=0;i<DASHBOARD_KEYS.length;i++){id=DASHBOARD_KEYS[i];if(config.hidden[id])hidden.push(id);}
+  config={version:2,order:config.order.slice(0),hidden:hidden};
+  try{
+    localStorage.setItem('tp_dashboard_config',JSON.stringify(config));
+    localStorage.setItem('tp_hide',hidden.join(','));
+    dashboardConfig=config;
+    return true;
+  }catch(e){return false;}
+}
+var dashboardConfig=normalizeDashboardConfig();
+var hidden=dashboardConfig.hidden;
+var dashboardRaw=lsGet('tp_dashboard_config','');
+if(!dashboardRaw||!function(){try{return JSON.parse(dashboardRaw).version===2;}catch(e){return false;}}())writeDashboardConfig(dashboardConfig);
 
 /* ---------- markup ---------- */
 function badge(col,txt){return '<div class="badge" style="background:'+col+'">'+txt+'</div>';}
@@ -208,21 +239,8 @@ function applyHidden(){
   var els=document.querySelectorAll('[data-c]'),i;
   for(i=0;i<els.length;i++)els[i].style.display=hidden[els[i].getAttribute('data-c')]?'none':'';
 }
-var DEFAULT_ORDER=['cpu','cor','gpu','ram','net','dio','dsk'];
-function readDashboardConfig(){
-  var raw=lsGet('tp_dashboard_config',''),cfg,order=[],seen={},i,id;
-  try{cfg=raw?JSON.parse(raw):null;}catch(e){cfg=null;}
-  if(cfg&&cfg.version===1&&cfg.order&&typeof cfg.order.length==='number'){
-    for(i=0;i<cfg.order.length;i++){
-      id=cfg.order[i];
-      if(DEFAULT_ORDER.indexOf(id)>=0&&!seen[id]){order.push(id);seen[id]=1;}
-    }
-  }
-  for(i=0;i<DEFAULT_ORDER.length;i++)if(!seen[DEFAULT_ORDER[i]])order.push(DEFAULT_ORDER[i]);
-  return order;
-}
 function applyDashboardOrder(){
-  var order=readDashboardConfig(),container=$('detail'),i,card;
+  var order=dashboardConfig.order,container=$('detail'),i,card;
   for(i=0;i<order.length;i++){
     card=$('d_'+order[i]);
     if(card&&card.parentNode===container)container.appendChild(card);
@@ -235,11 +253,12 @@ function applyTheme(){var classes=document.body.className.replace(/\s*light/g,''
 applyTheme();applyHidden();
 if(window.addEventListener){
   window.addEventListener('storage',function(event){
-    if(!event.key||event.key==='tp_hide'){
-      hidden=readHidden();
+    if(!event.key||event.key==='tp_dashboard_config'){
+      dashboardConfig=normalizeDashboardConfig();
+      hidden=dashboardConfig.hidden;
       applyHidden();
+      applyDashboardOrder();
     }
-    if(!event.key||event.key==='tp_dashboard_config')applyDashboardOrder();
     if(!event.key||event.key==='tp_theme'){
       theme=lsGet('tp_theme','dark')==='light'?'light':'dark';
       applyTheme();
@@ -309,13 +328,28 @@ function mx(){var m=1024,i,j;for(i=0;i<arguments.length;i++)for(j=0;j<arguments[
 
 /* ---------- render ---------- */
 function render(s){
+  s=s||{};
+  s.extra=s.extra||{};s.temps=s.temps||{};
+  s.cpu=typeof s.cpu==='number'&&isFinite(s.cpu)?s.cpu:0;
+  s.ram_used=typeof s.ram_used==='number'&&isFinite(s.ram_used)?s.ram_used:0;
+  s.ram_total=typeof s.ram_total==='number'&&isFinite(s.ram_total)&&s.ram_total>0?s.ram_total:0;
+  s.gpu=typeof s.gpu==='number'&&isFinite(s.gpu)?s.gpu:null;
+  s.down=typeof s.down==='number'&&isFinite(s.down)?s.down:0;
+  s.up=typeof s.up==='number'&&isFinite(s.up)?s.up:0;
+  s.uptime=typeof s.uptime==='number'&&isFinite(s.uptime)?s.uptime:0;
+  s.cores=Object.prototype.toString.call(s.cores)==='[object Array]'?s.cores:[];
+  s.disks=Object.prototype.toString.call(s.disks)==='[object Array]'?s.disks:[];
+  s.cpu_hist=s.cpu_hist||[];s.cpu_temp_hist=s.cpu_temp_hist||[];s.gpu_hist=s.gpu_hist||[];
+  s.gpu_temp_hist=s.gpu_temp_hist||[];s.ram_hist=s.ram_hist||[];
+  s.down_hist=s.down_hist||[];s.up_hist=s.up_hist||[];
+  s.disk_r_hist=s.disk_r_hist||[];s.disk_w_hist=s.disk_w_hist||[];
   last=s;setConnection(true,s.host);
-  var ex=s.extra||{},t=s.temps||{},st,rp=100*s.ram_used/s.ram_total;
+  var ex=s.extra,t=s.temps,st,rp=s.ram_total>0?100*s.ram_used/s.ram_total:0;
   /* summary */
   $('s_cpuv').textContent=Math.round(s.cpu)+'%';
   $('s_cpus').textContent=t.CPU!==undefined?'Temperatura '+Math.round(t.CPU)+'°C':'';
-  $('s_ramv').textContent=Math.round(rp)+'%';
-  $('s_rams').textContent=fmtBytes(s.ram_used)+' / '+fmtBytes(s.ram_total);
+  $('s_ramv').textContent=s.ram_total>0?Math.round(rp)+'%':'n/d';
+  $('s_rams').textContent=s.ram_total>0?fmtBytes(s.ram_used)+' / '+fmtBytes(s.ram_total):'Memoria non disponibile';
   var hasGpu=s.gpu!==null&&s.gpu!==undefined;
   $('s_gpuv').textContent=hasGpu?Math.round(s.gpu)+'%':'n/d';
   $('s_gpus').textContent=t.GPU!==undefined?'Temperatura '+Math.round(t.GPU)+'°C':'';
@@ -351,9 +385,11 @@ function render(s){
     {max:100,fmt:pctFmt,right:t.GPU!==undefined});
   /* RAM */
   st=stats(s.ram_hist);
-  row('mU',f1(rp)+'% <small>(media '+f1(st.avg)+'%, max '+f1(st.max)+'%)</small>',rp);
-  row('mA',fmtBytes(s.ram_used)+' / '+fmtBytes(s.ram_total-s.ram_used));
-  row('mT',fmtBytes(s.ram_total));
+  if(s.ram_total>0){
+    row('mU',f1(rp)+'% <small>(media '+f1(st.avg)+'%, max '+f1(st.max)+'%)</small>',rp);
+    row('mA',fmtBytes(s.ram_used)+' / '+fmtBytes(s.ram_total-s.ram_used));
+    row('mT',fmtBytes(s.ram_total));
+  }else{row('mU','Non disponibile');row('mA',null);row('mT',null);}
   chart('g_ram',[{data:s.ram_hist,col:'#2aa3b8',fill:1}],{max:100,fmt:pctFmt});
   /* network */
   st=stats(s.down_hist);var su=stats(s.up_hist);
@@ -370,11 +406,11 @@ function render(s){
   /* disk space */
   var h='',i;
   for(i=0;i<s.disks.length;i++){
-    var d=s.disks[i],p=100*d.used/d.total;
-    h+='<div class="r"><div class="rl">'+d.name+'</div><div class="rv">'+fmtBytes(d.used)+' <small>/ '+fmtBytes(d.total)+'</small></div>'
-      +'<div class="pb"><div style="width:'+p.toFixed(0)+'%;background:'+color(p)+'"></div></div></div>';
+    var d=s.disks[i],total=Number(d.total)||0,used=Number(d.used)||0,p=total>0?Math.max(0,Math.min(100,100*used/total)):0;
+    h+='<div class="r"><div class="rl">'+(d.name||'Disco')+'</div><div class="rv">'+(total>0?fmtBytes(used)+' <small>/ '+fmtBytes(total)+'</small>':'Non disponibile')+'</div>'
+      +(total>0?'<div class="pb"><div style="width:'+p.toFixed(0)+'%;background:'+color(p)+'"></div></div>':'')+'</div>';
   }
-  $('disks').innerHTML=h;
+  $('disks').innerHTML=h||'<div class="sub">Informazioni sui dischi non disponibili</div>';
   var u=s.uptime,dd=Math.floor(u/86400),hh=Math.floor(u%86400/3600),mm=Math.floor(u%3600/60);
   $('uptime').textContent='Acceso da '+dd+'g '+hh+'h '+mm+'m';
 }
