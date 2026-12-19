@@ -47,6 +47,40 @@ jobs:
         shell: pwsh
         run: ./tests/Versioning.Tests.ps1
 
+      - name: Validate hardware dashboard scripts and compatibility
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @('web/panel.html', 'web/settings.html')
+          foreach ($file in $files) {
+            $html = Get-Content -Raw $file
+            $scripts = [regex]::Matches($html, '(?is)<script(?:\s[^>]*)?>(.*?)</script>')
+            if ($scripts.Count -eq 0) { throw "No inline JavaScript found in $file" }
+            for ($i = 0; $i -lt $scripts.Count; $i++) {
+              $script = $scripts[$i].Groups[1].Value
+              if ($script -match '(?m)^\s*(const|let)\s+|=>') {
+                throw "Modern JavaScript syntax incompatible with the Android 4.4 WebView was found in $file"
+              }
+              if ($script.Contains([char]96)) { throw "Template literals are not supported in $file" }
+              $temp = Join-Path $env:RUNNER_TEMP ("tabpanel-dashboard-" + [IO.Path]::GetFileNameWithoutExtension($file) + "-" + $i + ".js")
+              [IO.File]::WriteAllText($temp, $script, [Text.Encoding]::UTF8)
+              node --check $temp
+              if ($LASTEXITCODE -ne 0) { throw "JavaScript syntax validation failed for $file" }
+            }
+          }
+          $panel = Get-Content -Raw 'web/panel.html'
+          $settings = Get-Content -Raw 'web/settings.html'
+          if ($panel -notmatch 'version:2' -or $settings -notmatch 'version:2') {
+            throw 'Both dashboard pages must use the version 2 unified configuration.'
+          }
+          if ($settings -notmatch 'id="save-dashboard"' -or $settings -notmatch 'id="reset-dashboard"') {
+            throw 'The dashboard Save and Reset actions are required.'
+          }
+          if ($panel -notmatch "lsGet\('tp_hide'" -or $settings -notmatch "getValue\('tp_hide'") {
+            throw 'Legacy visibility preferences must be migrated and preserved.'
+          }
+          Write-Host 'Hardware dashboard compatibility checks passed.'
+
       - name: Run unit tests
         run: dotnet test tests/TabPanel.Tests/TabPanel.Tests.csproj --configuration Release
 

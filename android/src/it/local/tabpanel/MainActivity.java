@@ -71,6 +71,7 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(Color.parseColor("#0b0f14"));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         web.setWebViewClient(new WebViewClient() {
             @Override
