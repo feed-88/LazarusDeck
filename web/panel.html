@@ -338,6 +338,11 @@ function render(s){
   s.up=typeof s.up==='number'&&isFinite(s.up)?s.up:0;
   s.uptime=typeof s.uptime==='number'&&isFinite(s.uptime)?s.uptime:0;
   s.cores=Object.prototype.toString.call(s.cores)==='[object Array]'?s.cores:[];
+  var validCores=[],coreIndex;
+  for(coreIndex=0;coreIndex<s.cores.length;coreIndex++){
+    if(typeof s.cores[coreIndex]==='number'&&isFinite(s.cores[coreIndex]))validCores.push(Math.max(0,Math.min(100,s.cores[coreIndex])));
+  }
+  s.cores=validCores;
   s.disks=Object.prototype.toString.call(s.disks)==='[object Array]'?s.disks:[];
   function safeArray(value){return Object.prototype.toString.call(value)==='[object Array]'?value:[];}
   s.cpu_hist=safeArray(s.cpu_hist);s.cpu_temp_hist=safeArray(s.cpu_temp_hist);s.gpu_hist=safeArray(s.gpu_hist);
