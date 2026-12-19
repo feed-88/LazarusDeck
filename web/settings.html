@@ -64,23 +64,42 @@ body.light{background-color:#eef2f7!important;background-image:radial-gradient(e
   var cardKeys=['sum','cpu','cor','gpu','ram','net','dio','dsk'];
   var defaultOrder=['cpu','cor','gpu','ram','net','dio','dsk'];
   var orderNames={cpu:'CPU',cor:'Core CPU',gpu:'GPU',ram:'RAM',net:'Rete',dio:'Disco (I/O)',dsk:'Spazio dischi'};
-  function readOrder(){
-    var cfg=null,order=[],seen={},raw=getValue('tp_dashboard_config',''),i,id;
+  function normalizeDashboardConfig(){
+    var raw=getValue('tp_dashboard_config',''),cfg=null,order=[],hidden={},seen={},i,id,legacy;
     try{cfg=raw?JSON.parse(raw):null;}catch(e){cfg=null;}
-    if(cfg&&cfg.version===1&&cfg.order&&typeof cfg.order.length==='number'){
+    if(cfg&&(cfg.version===1||cfg.version===2)&&cfg.order&&typeof cfg.order.length==='number'){
       for(i=0;i<cfg.order.length;i++){
         id=cfg.order[i];
         if(defaultOrder.indexOf(id)>=0&&!seen[id]){order.push(id);seen[id]=true;}
       }
     }
     for(i=0;i<defaultOrder.length;i++)if(!seen[defaultOrder[i]])order.push(defaultOrder[i]);
-    return order;
+    if(cfg&&cfg.version===2&&cfg.hidden&&typeof cfg.hidden.length==='number'){
+      for(i=0;i<cfg.hidden.length;i++)if(cardKeys.indexOf(cfg.hidden[i])>=0)hidden[cfg.hidden[i]]=true;
+    }else{
+      legacy=getValue('tp_hide','').split(',');
+      for(i=0;i<legacy.length;i++)if(cardKeys.indexOf(legacy[i])>=0)hidden[legacy[i]]=true;
+    }
+    return {version:2,order:order,hidden:hidden};
   }
-  var dashboardOrder=readOrder();
-  function saveOrder(){
-    var ok=setValue('tp_dashboard_config',JSON.stringify({version:1,order:dashboardOrder}));
-    cardsStatus.textContent=ok?'Ordine dei widget salvato.':'Impossibile salvare l’ordine su questo dispositivo.';
+  var dashboardConfig=normalizeDashboardConfig();
+  function saveDashboardConfig(){
+    var hidden=[],i,id,config={version:2,order:dashboardConfig.order.slice(0),hidden:[]};
+    for(i=0;i<cardKeys.length;i++){id=cardKeys[i];if(dashboardConfig.hidden[id])hidden.push(id);}
+    config.hidden=hidden;
+    var ok=setValue('tp_dashboard_config',JSON.stringify(config));
+    if(ok){
+      setValue('tp_hide',hidden.join(','));
+      dashboardConfig=config;
+    }
+    cardsStatus.textContent=ok?'Preferenze della dashboard salvate.':'Impossibile salvare le preferenze su questo dispositivo.';
     renderOrder();
+    return ok;
+  }
+  var dashboardOrder=dashboardConfig.order.slice(0);
+  function saveOrder(){
+    dashboardConfig.order=dashboardOrder.slice(0);
+    saveDashboardConfig();
   }
   function renderOrder(){
     var html='',i,id;
@@ -95,9 +114,10 @@ body.light{background-color:#eef2f7!important;background-image:radial-gradient(e
   }
   function restoreDashboardDefaults(){
     dashboardOrder=defaultOrder.slice(0);
-    saveHidden({});
+    dashboardConfig.order=dashboardOrder.slice(0);
+    dashboardConfig.hidden={};
+    saveDashboardConfig();
     syncCheckboxes();
-    saveOrder();
     cardsStatus.textContent='Dashboard ripristinata alle impostazioni predefinite.';
   }
   orderHost.onclick=function(event){
@@ -140,18 +160,8 @@ body.light{background-color:#eef2f7!important;background-image:radial-gradient(e
         (stored?' salvato.':' applicato; salvataggio non disponibile.');
     }
   }
-  function readHidden(){
-    var hidden={},raw=getValue('tp_hide',''),parts=raw?raw.split(','):[];
-    for(var i=0;i<parts.length;i++) if(parts[i]) hidden[parts[i]]=true;
-    return hidden;
-  }
-  function saveHidden(hidden){
-    var values=[],i;
-    for(i=0;i<cardKeys.length;i++) if(hidden[cardKeys[i]]) values.push(cardKeys[i]);
-    return setValue('tp_hide',values.join(','));
-  }
   function syncCheckboxes(){
-    var hidden=readHidden(),i,key;
+    var hidden=dashboardConfig.hidden,i,key;
     for(i=0;i<boxes.length;i++){
       key=boxes[i].getAttribute('data-card');
       boxes[i].disabled=false;
@@ -160,11 +170,9 @@ body.light{background-color:#eef2f7!important;background-image:radial-gradient(e
     }
   }
   function onCardChange(box){
-    var hidden=readHidden(),key=box.getAttribute('data-card');
-    if(box.checked) delete hidden[key]; else hidden[key]=true;
-    var stored=saveHidden(hidden);
-    cardsStatus.textContent=stored?'Preferenze della dashboard salvate.':
-      'Preferenza applicata, ma il salvataggio non è disponibile.';
+    var key=box.getAttribute('data-card');
+    if(box.checked)delete dashboardConfig.hidden[key];else dashboardConfig.hidden[key]=true;
+    saveDashboardConfig();
   }
 
   dark.onclick=function(){applyTheme('dark',true);};
@@ -177,6 +185,8 @@ body.light{background-color:#eef2f7!important;background-image:radial-gradient(e
   themeStatus.textContent='Tema attuale: '+(getValue('tp_theme','dark')==='light'?'chiaro':'scuro')+'.';
   syncCheckboxes();
   renderOrder();
+  var savedConfig=getValue('tp_dashboard_config','');
+  if(!savedConfig||!function(){try{return JSON.parse(savedConfig).version===2;}catch(e){return false;}}())saveDashboardConfig();
 
   if(window.addEventListener){
     window.addEventListener('storage',function(event){
@@ -188,8 +198,12 @@ body.light{background-color:#eef2f7!important;background-image:radial-gradient(e
         dark.setAttribute('aria-pressed',value==='dark'?'true':'false');
         light.setAttribute('aria-pressed',value==='light'?'true':'false');
       }
-      if(!event.key||event.key==='tp_hide') syncCheckboxes();
-      if(!event.key||event.key==='tp_dashboard_config'){dashboardOrder=readOrder();renderOrder();}
+      if(!event.key||event.key==='tp_dashboard_config'){
+        dashboardConfig=normalizeDashboardConfig();
+        dashboardOrder=dashboardConfig.order.slice(0);
+        syncCheckboxes();
+        renderOrder();
+      }
     },false);
   }
 })();
