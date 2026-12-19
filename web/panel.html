@@ -205,14 +205,14 @@ function writeDashboardConfig(config){
   try{
     localStorage.setItem('tp_dashboard_config',JSON.stringify(config));
     localStorage.setItem('tp_hide',hidden.join(','));
-    dashboardConfig=config;
+    dashboardConfig={version:2,order:config.order.slice(0),hidden:dashboardConfig.hidden};
     return true;
   }catch(e){return false;}
 }
 var dashboardConfig=normalizeDashboardConfig();
 var hidden=dashboardConfig.hidden;
 var dashboardRaw=lsGet('tp_dashboard_config','');
-if(!dashboardRaw||!function(){try{return JSON.parse(dashboardRaw).version===2;}catch(e){return false;}}())writeDashboardConfig(dashboardConfig);
+if(!dashboardRaw||function(){try{return JSON.parse(dashboardRaw).version===1;}catch(e){return true;}}())writeDashboardConfig(dashboardConfig);
 
 /* ---------- markup ---------- */
 function badge(col,txt){return '<div class="badge" style="background:'+col+'">'+txt+'</div>';}
@@ -339,10 +339,15 @@ function render(s){
   s.uptime=typeof s.uptime==='number'&&isFinite(s.uptime)?s.uptime:0;
   s.cores=Object.prototype.toString.call(s.cores)==='[object Array]'?s.cores:[];
   s.disks=Object.prototype.toString.call(s.disks)==='[object Array]'?s.disks:[];
-  s.cpu_hist=s.cpu_hist||[];s.cpu_temp_hist=s.cpu_temp_hist||[];s.gpu_hist=s.gpu_hist||[];
-  s.gpu_temp_hist=s.gpu_temp_hist||[];s.ram_hist=s.ram_hist||[];
-  s.down_hist=s.down_hist||[];s.up_hist=s.up_hist||[];
-  s.disk_r_hist=s.disk_r_hist||[];s.disk_w_hist=s.disk_w_hist||[];
+  function safeArray(value){return Object.prototype.toString.call(value)==='[object Array]'?value:[];}
+  s.cpu_hist=safeArray(s.cpu_hist);s.cpu_temp_hist=safeArray(s.cpu_temp_hist);s.gpu_hist=safeArray(s.gpu_hist);
+  s.gpu_temp_hist=safeArray(s.gpu_temp_hist);s.ram_hist=safeArray(s.ram_hist);
+  s.down_hist=safeArray(s.down_hist);s.up_hist=safeArray(s.up_hist);
+  s.disk_r_hist=safeArray(s.disk_r_hist);s.disk_w_hist=safeArray(s.disk_w_hist);
+  if(typeof s.temps.CPU!=='number'||!isFinite(s.temps.CPU))delete s.temps.CPU;
+  if(typeof s.temps.GPU!=='number'||!isFinite(s.temps.GPU))delete s.temps.GPU;
+  var metricKeys=['pow_cpu','volt_cpu','hot_gpu','mem_gpu','pow_gpu'],mi;
+  for(mi=0;mi<metricKeys.length;mi++)if(typeof s.extra[metricKeys[mi]]!=='number'||!isFinite(s.extra[metricKeys[mi]]))delete s.extra[metricKeys[mi]];
   last=s;setConnection(true,s.host);
   var ex=s.extra,t=s.temps,st,rp=s.ram_total>0?100*s.ram_used/s.ram_total:0;
   /* summary */
@@ -406,7 +411,7 @@ function render(s){
   /* disk space */
   var h='',i;
   for(i=0;i<s.disks.length;i++){
-    var d=s.disks[i],total=Number(d.total)||0,used=Number(d.used)||0,p=total>0?Math.max(0,Math.min(100,100*used/total)):0;
+    var d=s.disks[i];if(!d)continue;var total=Number(d.total)||0,used=Number(d.used)||0,p=total>0?Math.max(0,Math.min(100,100*used/total)):0;
     h+='<div class="r"><div class="rl">'+(d.name||'Disco')+'</div><div class="rv">'+(total>0?fmtBytes(used)+' <small>/ '+fmtBytes(total)+'</small>':'Non disponibile')+'</div>'
       +(total>0?'<div class="pb"><div style="width:'+p.toFixed(0)+'%;background:'+color(p)+'"></div></div>':'')+'</div>';
   }
