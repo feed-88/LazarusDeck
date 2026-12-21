@@ -20,7 +20,7 @@ public sealed class GamesResilienceTests
         <DiPManifest>
           <gameTitles><gameTitle locale="it_IT">Stress EA Game</gameTitle></gameTitles>
           <runtime><launcher>
-            <filePath>[HKEY_LOCAL_MACHINE\\SOFTWARE\\Stress\\Game\\Install Dir]Stress.exe</filePath>
+            <filePath>[HKEY_LOCAL_MACHINE\SOFTWARE\Stress\Game\Install Dir]Stress.exe</filePath>
             <trial>0</trial>
           </launcher></runtime>
         </DiPManifest>
