@@ -145,7 +145,7 @@ static class Games
                     if (!seen.Add(appid)) continue;
                     string? cover = SteamCover(steam, appid);
                     yield return new Game("steam:" + appid, name.Groups[1].Value, "steam", cover != null ? "img" : "none",
-                        cover, null, "steam://rungameid/" + appid, null);
+                        cover, null, "steam://rungameid/" + appid, installedPath);
                 }
             }
         }
