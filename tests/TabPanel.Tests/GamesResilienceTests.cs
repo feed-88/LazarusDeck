@@ -12,8 +12,7 @@ public sealed class GamesResilienceTests
           "InstallLocation": "D:\\Stress\\Epic\\StressGame",
           "LaunchExecutable": "Binaries\\Win64\\StressGame.exe",
           "CatalogNamespace": "stress",
-          "CatalogItemId": "123456",
-          "AppName": "StressGame"
+          "CatalogItemId": "123456"
         }
         """;
 
