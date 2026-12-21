@@ -301,7 +301,7 @@ function openDetails(id){
  }
  var path=g.installPath?'<div class="detailValue detailPath">'+esc(g.installPath)+'</div>':'<div class="detailValue">Non disponibile</div>';
  var status=g.status||'Rilevato localmente';
- var artStatus=(g.artAvailable===false||g.art==='none')?'Copertina non disponibile':'Copertina disponibile';
+ var artStatus=(g.artAvailable===false||g.art==='none')?'Artwork non disponibile':'Artwork rilevato';
  $('detailContent').innerHTML='<h2 class="detailTitle" id="detailTitle">'+esc(g.name)+'</h2><div class="detailBody">'+art+'<div class="detailMeta"><div class="detailRow"><span class="detailLabel">Store</span><div class="detailValue">'+esc(storeName(g))+'</div></div><div class="detailRow"><span class="detailLabel">Stato rilevamento</span><div class="detailValue">'+esc(status)+'</div></div><div class="detailRow"><span class="detailLabel">Percorso di installazione</span>'+path+'</div><div class="detailRow"><span class="detailLabel">Artwork</span><div class="detailValue">'+artStatus+'</div></div></div></div><div class="detailActions"><button type="button" class="action primary" id="detailLaunch">Avvia gioco</button><button type="button" class="action" id="detailBack">Torna alla libreria</button></div>';
  $('detailLaunch').onclick=function(){closeDetails();launchById(g.id);};
  $('detailBack').onclick=closeDetails;
@@ -318,7 +318,7 @@ function renderRecent(){
 function render(){
  var q=$('q').value.toLowerCase(),h='',n=0,i,k,g,groups=GROUPS.slice(),known={};
  for(k=0;k<GROUPS.length;k++)known[GROUPS[k][0]]=1;
- for(i=0;i<games.length;i++)if(!known[games[i].src]){known[games[i].src]=1;groups.push([games[i].src,games[i].src]);}
+ for(i=0;i<games.length;i++)if(!known[games[i].src]){known[games[i].src]=1;groups.push([games[i].src,storeName(games[i])]);}
  renderRecent();
  for(k=0;k<groups.length;k++){
   var body='',cnt=0;
