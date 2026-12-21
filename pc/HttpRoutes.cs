@@ -45,8 +45,8 @@ sealed class HttpRoutes
                         },
                         art = g.Art,
                         artAvailable = g.Art != "none",
-                        installPath = g.WorkDir,
-                        status = g.WorkDir != null && Directory.Exists(g.WorkDir)
+                        installPath = g.InstallPath ?? g.WorkDir,
+                        status = (g.InstallPath ?? g.WorkDir) != null && Directory.Exists(g.InstallPath ?? g.WorkDir)
                             ? "Installato"
                             : "Disponibilità non verificata"
                     }).ToList();
