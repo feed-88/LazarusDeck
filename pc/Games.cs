@@ -10,7 +10,7 @@ using Microsoft.Win32;
 namespace TabPanel;
 
 /// <summary>An installed game discovered through a supported launcher.</summary>
-sealed record Game(string Id, string Name, string Src, string Art, string? CoverFile, string? Exe, string? LaunchUri, string? WorkDir, string? Args = null);
+sealed record Game(string Id, string Name, string Src, string Art, string? CoverFile, string? Exe, string? LaunchUri, string? WorkDir, string? Args = null, string? InstallPath = null);
 
 /// <summary>Finds installed games (Steam, Epic, EA app and GOG) and starts them. Only games found by the scan can be started:
 /// the client sends an id, never a path or a command.</summary>
@@ -145,7 +145,7 @@ static class Games
                     if (!seen.Add(appid)) continue;
                     string? cover = SteamCover(steam, appid);
                     yield return new Game("steam:" + appid, name.Groups[1].Value, "steam", cover != null ? "img" : "none",
-                        cover, null, "steam://rungameid/" + appid, installedPath);
+                        cover, null, "steam://rungameid/" + appid, installedPath, InstallPath: installedPath);
                 }
             }
         }
@@ -199,7 +199,7 @@ static class Games
         if (uri == null && exePath == null) return null;
 
         return new Game("epic:" + app, name, "epic", exePath != null ? "icon" : "none",
-            null, exePath, uri, loc);
+            null, exePath, uri, loc, InstallPath: loc);
     }
 
     static IEnumerable<Game> ScanEpic()
@@ -264,7 +264,7 @@ static class Games
             : null;
         if (uri == null && exePath == null) return null;
         return new Game("ea:" + keyName, name, "ea", exePath != null ? "icon" : "none",
-            null, exePath, uri, location);
+            null, exePath, uri, location, InstallPath: location);
     }
 
     // EA DiP manifests (used by EA app for some titles, including Titanfall 2)
@@ -304,7 +304,7 @@ static class Games
             if (!candidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ||
                 !candidate.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return null;
 
-            return new Game("ea:" + keyName, title.Trim(), "ea", "icon", null, candidate, null, root);
+            return new Game("ea:" + keyName, title.Trim(), "ea", "icon", null, candidate, null, root, InstallPath: root);
         }
         catch { return null; }
     }
@@ -425,7 +425,7 @@ static class Games
                 string args = k.GetValue("launchParam") as string ?? "";
                 if (name.Length == 0 || exe.Length == 0 || depends.Length > 0 || !File.Exists(exe)) continue;
                 if (work.Length == 0 || !Directory.Exists(work)) work = path.Length > 0 && Directory.Exists(path) ? path : Path.GetDirectoryName(exe)!;
-                g = new Game("gog:" + id, name, "gog", "icon", null, exe, null, work, args.Length > 0 ? args : null);
+                g = new Game("gog:" + id, name, "gog", "icon", null, exe, null, work, args.Length > 0 ? args : null, InstallPath: path.Length > 0 && Directory.Exists(path) ? path : work);
             }
             catch { }
             if (g != null) yield return g;
