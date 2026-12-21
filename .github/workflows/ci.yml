@@ -47,11 +47,11 @@ jobs:
         shell: pwsh
         run: ./tests/Versioning.Tests.ps1
 
-      - name: Validate hardware dashboard scripts and compatibility
+      - name: Validate dashboard and games library scripts and compatibility
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $files = @('web/panel.html', 'web/settings.html')
+          $files = @('web/panel.html', 'web/settings.html', 'web/games.html')
           foreach ($file in $files) {
             $html = Get-Content -Raw $file
             $scripts = [regex]::Matches($html, '(?is)<script(?:\s[^>]*)?>(.*?)</script>')
