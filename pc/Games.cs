@@ -92,6 +92,7 @@ static class Games
     internal static List<string> ParseSteamLibraryPaths(string vdf)
     {
         var paths = new List<string>();
+        if (string.IsNullOrWhiteSpace(vdf)) return paths;
         foreach (Match m in Regex.Matches(vdf, "\"path\"\\s+\"((?:\\\\.|[^\"])*)\""))
         {
             string path = Regex.Unescape(m.Groups[1].Value).Replace('/', '\\').Trim();
