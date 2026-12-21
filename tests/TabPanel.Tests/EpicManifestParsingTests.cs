@@ -26,6 +26,7 @@ public sealed class EpicManifestParsingTests
         Assert.Equal("epic:Wombat", game.Id);
         Assert.Equal("World War Z", game.Name);
         Assert.Equal("epic", game.Src);
+        Assert.Equal(@"D:\Epic Games\WorldWarZ", game.InstallPath);
         Assert.Equal(Path.Combine(@"D:\Epic Games\WorldWarZ", "en_us", "client", "bin", "pc", "wwzRetailEgs.exe"), game.Exe);
         Assert.Contains("wombat%3Aec6ed5344a904ea78729113d80818d18%3AWombat", game.LaunchUri);
     }

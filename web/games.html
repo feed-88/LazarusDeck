@@ -185,6 +185,38 @@ body.light #q{background:#fff}
 @media(max-width:1050px){#shell{padding:0 26px}.tile{flex-basis:205px;width:205px}}
 @media(max-width:760px){#shell{padding:0 14px}#top{height:auto;min-height:70px;padding:10px 0}#intro{margin-top:18px;padding:25px 22px}#heading{font-size:29px}#intro:after{right:-220px}.recentCard{flex-basis:205px;width:205px}.tile{flex-basis:185px;width:185px}.section{margin-top:24px}}
 
+
+/* Game details: touch-friendly overlay, compatible with Android 4.4 */
+.detailOverlay{display:none;position:fixed;z-index:100;left:0;top:0;right:0;bottom:0;background:rgba(2,7,14,.82);padding:22px;overflow:auto}
+.detailPanel{position:relative;max-width:760px;margin:5vh auto;background:#111d2d;border:1px solid #38516d;border-radius:16px;padding:24px;color:#edf5ff;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.detailClose{position:absolute;right:14px;top:12px;width:42px;height:42px;border:1px solid #405773;border-radius:50%;background:#1b2b40;color:#fff;font-size:26px;cursor:pointer}\n.detailClose:focus,.detailActions .action:focus{outline:2px solid #65b8ff;outline-offset:3px}
+.detailTitle{font-size:25px;font-weight:800;margin:2px 54px 18px 0;line-height:1.25}
+.detailBody{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start}
+.detailArtwork{position:relative;-webkit-flex:0 0 42%;flex:0 0 42%;min-height:180px;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#203650,#101a29);display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+.detailArtwork img{display:block;width:100%;height:auto;max-height:300px;}
+.detailArtwork .fallback{font-size:58px;color:#8195ad}
+.detailMeta{-webkit-flex:1;flex:1;min-width:0;padding:0 0 0 22px}
+.detailRow{margin:0 0 15px}
+.detailLabel{display:block;color:#8fa4bd;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.detailValue{font-size:14px;line-height:1.5;word-wrap:break-word}
+.detailPath{font-size:12px;color:#c0ccda;word-break:break-all}
+.detailActions{margin-top:22px;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.detailActions .action{margin:0 10px 8px 0;min-width:118px}
+.detailActions .primary{background:#1768ad;border-color:#469de4}
+body.light .detailPanel{background:#fff;color:#20242b;border-color:#c8d8e8}
+body.light .detailClose{background:#edf3fa;color:#20242b;border-color:#c8d8e8}
+body.light .detailLabel{color:#61758c}
+body.light .detailPath{color:#45576d}
+@media(max-width:600px){
+ .detailOverlay{padding:10px}
+ .detailPanel{margin:2vh auto;padding:18px}
+ .detailTitle{font-size:21px}
+ .detailBody{display:block}
+ .detailArtwork{width:100%;min-height:150px;max-height:220px;margin-bottom:18px}
+ .detailArtwork img{max-height:210px}
+ .detailMeta{padding:0}
+}
+
 </style>
 <!-- TP_SHARED_STYLES -->
 </head>
@@ -221,6 +253,12 @@ body.light #q{background:#fff}
   </section>
   <div id="info"></div>
 </div>
+<div id="gameDetails" class="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="detailPanel">
+    <button type="button" class="detailClose" id="detailClose" aria-label="Chiudi dettagli">×</button>
+    <div id="detailContent"></div>
+  </div>
+</div>
 <script>
 (function(){
 function $(id){return document.getElementById(id);}
@@ -253,25 +291,41 @@ function launchById(id){
  };
  x.send(JSON.stringify({id:g.id}));
 }
-function bindLaunch(root){var a=root.getElementsByTagName('button'),i;for(i=0;i<a.length;i++)a[i].onclick=function(){launchById(this.getAttribute('data-id'));};}
+function storeName(g){return g.store||({'steam':'Steam','epic':'Epic Games','ea':'EA app','gog':'GOG'}[g.src]||g.src||'Non disponibile');}
+function closeDetails(){$('gameDetails').style.display='none';$('detailContent').innerHTML='';}
+function openDetails(id){
+ var g=null,i;for(i=0;i<games.length;i++)if(games[i].id===id){g=games[i];break;}if(!g)return;
+ var art='<div class="detailArtwork"><span class="fallback">'+esc(g.name.charAt(0).toUpperCase())+'</span></div>';
+ if(g.artAvailable!==false&&g.art!=='none'){
+  art='<div class="detailArtwork"><span class="fallback">'+esc(g.name.charAt(0).toUpperCase())+'</span><img src="/api/cover?id='+encodeURIComponent(g.id)+'" alt="" onerror="this.style.display=\'none\'"></div>';
+ }
+ var path=g.installPath?'<div class="detailValue detailPath">'+esc(g.installPath)+'</div>':'<div class="detailValue">Non disponibile</div>';
+ var status=g.status||'Rilevato localmente';
+ var artStatus=(g.artAvailable===false||g.art==='none')?'Artwork non disponibile':'Artwork rilevato';
+ $('detailContent').innerHTML='<h2 class="detailTitle" id="detailTitle">'+esc(g.name)+'</h2><div class="detailBody">'+art+'<div class="detailMeta"><div class="detailRow"><span class="detailLabel">Store</span><div class="detailValue">'+esc(storeName(g))+'</div></div><div class="detailRow"><span class="detailLabel">Stato rilevamento</span><div class="detailValue">'+esc(status)+'</div></div><div class="detailRow"><span class="detailLabel">Percorso di installazione</span>'+path+'</div><div class="detailRow"><span class="detailLabel">Artwork</span><div class="detailValue">'+artStatus+'</div></div></div></div><div class="detailActions"><button type="button" class="action primary" id="detailLaunch">Avvia gioco</button><button type="button" class="action" id="detailBack">Torna alla libreria</button></div>';
+ $('detailLaunch').onclick=function(){closeDetails();launchById(g.id);};
+ $('detailBack').onclick=closeDetails;
+ $('gameDetails').style.display='block';
+}
+function bindDetails(root){var a=root.getElementsByTagName('button'),i;for(i=0;i<a.length;i++)a[i].onclick=function(){openDetails(this.getAttribute('data-id'));};}
 function renderRecent(){
  var q=$('q').value.toLowerCase(),h='',i,g,n=0;
  for(i=0;i<recentIds.length;i++){g=null;var j;for(j=0;j<games.length;j++)if(games[j].id===recentIds[i]){g=games[j];break;}
   if(g&&(!q||g.name.toLowerCase().indexOf(q)>=0)){h+=cardHtml(g,'recentCard');n++;}
  }
- $('recent').innerHTML=h;$('recentWrap').style.display=n?'block':'none';bindLaunch($('recent'));
+ $('recent').innerHTML=h;$('recentWrap').style.display=n?'block':'none';bindDetails($('recent'));
 }
 function render(){
  var q=$('q').value.toLowerCase(),h='',n=0,i,k,g,groups=GROUPS.slice(),known={};
  for(k=0;k<GROUPS.length;k++)known[GROUPS[k][0]]=1;
- for(i=0;i<games.length;i++)if(!known[games[i].src]){known[games[i].src]=1;groups.push([games[i].src,games[i].src]);}
+ for(i=0;i<games.length;i++)if(!known[games[i].src]){known[games[i].src]=1;groups.push([games[i].src,storeName(games[i])]);}
  renderRecent();
  for(k=0;k<groups.length;k++){
   var body='',cnt=0;
   for(i=0;i<games.length;i++){g=games[i];if(g.src!==groups[k][0]||(q&&g.name.toLowerCase().indexOf(q)<0))continue;body+=cardHtml(g,'tile');cnt++;}
   if(cnt){h+='<section class="section"><div class="sectionhead"><h2>'+esc(groups[k][1])+'</h2><span class="hint">'+cnt+(cnt===1?' gioco':' giochi')+'</span></div><div class="tilegrid">'+body+'</div></section>';n+=cnt;}
  }
- $('list').innerHTML=h;bindLaunch($('list'));
+ $('list').innerHTML=h;bindDetails($('list'));
  $('count').textContent=n+(n===1?' gioco':' giochi');
  $('info').textContent=games.length===0?'Nessun gioco trovato. Verifica che Steam, Epic Games o GOG siano installati e contengano giochi.':(n===0?'Nessun risultato per questa ricerca.':'');
 }
@@ -284,7 +338,7 @@ function load(){
   else if(x.status===401)needPair();else say('PC non raggiungibile','bad');
  };x.send();
 }
-$('q').oninput=render;$('refresh').onclick=load;
+$('q').oninput=render;$('refresh').onclick=load;$('detailClose').onclick=closeDetails;$('gameDetails').onclick=function(e){if(e.target===$('gameDetails'))closeDetails();};document.onkeydown=function(e){e=e||window.event;if(e.keyCode===27)closeDetails();};
 readRecent();load();pollStatus();setInterval(pollStatus,5000);
 })();
 </script>

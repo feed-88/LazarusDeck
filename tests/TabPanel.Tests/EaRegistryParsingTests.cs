@@ -15,6 +15,7 @@ public sealed class EaRegistryParsingTests
         Assert.Equal("Example EA Game", game.Name);
         Assert.Equal("ea", game.Src);
         Assert.Equal(@"E:\My Games\EA\Example", game.WorkDir);
+        Assert.Equal(@"E:\My Games\EA\Example", game.InstallPath);
         Assert.Equal("origin2://game/launch?offerIds=123456", game.LaunchUri);
     }
 

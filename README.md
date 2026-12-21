@@ -12,7 +12,7 @@ Turn an Android tablet (including older Android 4.4 devices) or an Android TV in
 
 - **Live system monitoring** — CPU (including individual cores), GPU, RAM, network, disk activity and disk space. View current, average and maximum values, plus charts covering the last five minutes.
 - **Remote input** — multitouch touchpad, Italian keyboard layout, media keys, pointer and scrolling options, and shortcuts.
-- **Game launcher** — discover installed games from Steam (including libraries across multiple drives), Epic Games, EA app and GOG, browse a visual library with game covers and search, and launch games on the PC with one tap.
+- **Game launcher** — discover installed games from Steam (including libraries across multiple drives), Epic Games, EA app and GOG, browse a visual library with game covers and search, inspect game details (store, detection status and local install path when available), and launch games on the PC with one tap.
 - **Connection status** — a shared top bar shows whether the Android device is connected to the PC and displays the PC name when available.
 - **Customizable navigation** — collapse the sidebar to an icon-only layout or hide it on small screens. Your sidebar preference is remembered.
 - **Settings and information** — choose a light or dark theme (saved on the device), configure dashboard tab visibility and reorder hardware widgets with up/down controls. Dashboard preferences are stored locally on each Android device and can be reset to the default layout. You can also view app information, developer details, GitHub repository and installed version.
