@@ -299,13 +299,13 @@ jobs:
               sys.exit(0)
 
           body = os.environ.get("PR_BODY", "")
-          updated = bool(re.search(r"(?im)^\\s*-\\s*\\[x\\]\\s*\\*\\*README updated\\*\\*", body))
-          not_needed = bool(re.search(r"(?im)^\\s*-\\s*\\[x\\]\\s*\\*\\*No README update needed\\*\\*", body))
+          updated = bool(re.search(r"(?im)^\s*-\s*\[x\]\s*\*\*README updated\*\*", body))
+          not_needed = bool(re.search(r"(?im)^\s*-\s*\[x\]\s*\*\*No README update needed\*\*", body))
 
           if updated == not_needed:
               fail("Select exactly one Documentation impact option in the PR description.")
 
-          reason_match = re.search(r"(?im)^\\s*\\*\\*Reason:\\*\\*\\s*(.+?)\\s*$", body)
+          reason_match = re.search(r"(?im)^\s*\*\*Reason:\*\*\s*(.+?)\s*$", body)
           if not_needed and (
               not reason_match
               or not reason_match.group(1).strip()
