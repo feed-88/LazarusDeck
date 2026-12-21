@@ -12,7 +12,7 @@ Trasforma un tablet Android (anche datato, da Android 4.4) o una Android TV in u
 
 - **Monitoraggio in tempo reale** — CPU (anche per singolo core), GPU, RAM, rete, attività e spazio dei dischi. Visualizza valori attuali, medie, massimi e grafici degli ultimi cinque minuti.
 - **Controllo remoto** — touchpad multitouch, tastiera con layout italiano, tasti multimediali, opzioni per puntatore e scorrimento e scorciatoie.
-- **Avvio dei giochi** — rileva i giochi installati tramite Steam (incluse librerie su più dischi), Epic Games, EA app e GOG; permette di consultare una libreria visuale con copertine e ricerca e avviare i giochi sul PC con un tocco.
+- **Avvio dei giochi** — rileva i giochi installati tramite Steam (incluse librerie su più dischi), Epic Games, EA app e GOG; permette di consultare una libreria visuale con copertine e ricerca, aprire i dettagli dei giochi (store, stato di rilevamento e percorso locale quando disponibili) e avviarli sul PC con un tocco.
 - **Stato della connessione** — una barra superiore condivisa mostra se il dispositivo Android è connesso al PC e, quando disponibile, il nome del computer.
 - **Navigazione personalizzabile** — puoi ridurre il menu laterale alla sola visualizzazione delle icone oppure nasconderlo sugli schermi più piccoli. La preferenza viene memorizzata.
 - **Impostazioni e Info** — scegli il tema chiaro o scuro, configura la visibilità delle schede del Pannello e riordina i widget hardware con gli appositi pulsanti. Le preferenze della dashboard vengono salvate localmente su ciascun dispositivo Android e puoi ripristinare la disposizione predefinita. Puoi inoltre consultare le informazioni sull'app, lo sviluppatore, il repository GitHub e la versione installata.
