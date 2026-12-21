@@ -36,6 +36,7 @@ public sealed class EaDipManifestTests
         Assert.Equal("ea", game.Src);
         Assert.Equal(Path.Combine(@"D:\EA\Titanfall2", "Titanfall2.exe"), game.Exe);
         Assert.Equal(@"D:\EA\Titanfall2", game.WorkDir);
+        Assert.Equal(@"D:\EA\Titanfall2", game.InstallPath);
         Assert.Null(game.LaunchUri);
     }
 
