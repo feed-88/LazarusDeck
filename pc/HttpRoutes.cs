@@ -30,7 +30,26 @@ sealed class HttpRoutes
                 if (!Remote.TokenValid(HttpRequestParsing.TokenOf(headers, true), HttpRequestParsing.DeviceIdOf(headers))) { HttpServer.SendJson(ns, 401, new { error = "unauthorized" }, close); return true; }
                 if (path == "/api/games")
                 {
-                    var list = Games.All().Select(g => new { id = g.Id, name = g.Name, src = g.Src, art = g.Art }).ToList();
+                    var list = Games.All().Select(g => new
+                    {
+                        id = g.Id,
+                        name = g.Name,
+                        src = g.Src,
+                        store = g.Src switch
+                        {
+                            "steam" => "Steam",
+                            "epic" => "Epic Games",
+                            "ea" => "EA app",
+                            "gog" => "GOG",
+                            _ => g.Src
+                        },
+                        art = g.Art,
+                        artAvailable = g.Art != "none",
+                        installPath = g.WorkDir,
+                        status = g.WorkDir != null && Directory.Exists(g.WorkDir)
+                            ? "Installato"
+                            : "Disponibilità non verificata"
+                    }).ToList();
                     HttpServer.SendJson(ns, 200, new { games = list }, close);
                     return true;
                 }
