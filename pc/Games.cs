@@ -173,6 +173,9 @@ static class Games
     // per-user import-scan manifest folder (Epic Games Launcher / EGLv2).
     internal static Game? ParseEpicManifest(string json)
     {
+        if (string.IsNullOrWhiteSpace(json)) return null;
+        try
+        {
         using var doc = JsonDocument.Parse(json);
         var r = doc.RootElement;
         string S(string k) => r.TryGetProperty(k, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
@@ -200,6 +203,8 @@ static class Games
 
         return new Game("epic:" + app, name, "epic", exePath != null ? "icon" : "none",
             null, exePath, uri, loc, InstallPath: loc);
+        }
+        catch (Exception) { return null; }
     }
 
     static IEnumerable<Game> ScanEpic()
