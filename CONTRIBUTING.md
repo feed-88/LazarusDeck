@@ -1,4 +1,4 @@
-# Contributing to TabPanel / Contribuire a TabPanel
+# Contributing to LazarusDeck / Contribuire a LazarusDeck
 
 Thank you for considering a contribution! This document describes the development workflow currently supported by the repository.
 
@@ -7,11 +7,11 @@ Grazie per aver scelto di contribuire! Questo documento descrive il flusso di sv
 ## Before you start / Prima di iniziare
 
 - Read both [README.md](README.md) and [README.it.md](README.it.md) for the product overview and current limitations.
-- Check existing [issues](https://github.com/feed-88/TabPanel/issues) and pull requests before starting substantial work.
+- Check existing [issues](https://github.com/feed-88/LazarusDeck/issues) and pull requests before starting substantial work.
 - For security-sensitive findings, follow [SECURITY.md](SECURITY.md); do not open a public issue.
 
 - Leggi [README.md](README.md) e [README.it.md](README.it.md) per conoscere il progetto e le limitazioni attuali.
-- Prima di iniziare modifiche importanti, controlla le [issue](https://github.com/feed-88/TabPanel/issues) e le Pull Request esistenti.
+- Prima di iniziare modifiche importanti, controlla le [issue](https://github.com/feed-88/LazarusDeck/issues) e le Pull Request esistenti.
 - Per problemi di sicurezza, segui [SECURITY.md](SECURITY.md): non aprire una segnalazione pubblica.
 
 ## Development environment / Ambiente di sviluppo
@@ -145,4 +145,4 @@ La documentazione fa parte di ogni modifica: non è un'attività separata da rim
 
 ## Questions / Domande
 
-For general questions, use the repository's public [GitHub issues](https://github.com/feed-88/TabPanel/issues). Do not use public issues to disclose security vulnerabilities.
+For general questions, use the repository's public [GitHub issues](https://github.com/feed-88/LazarusDeck/issues). Do not use public issues to disclose security vulnerabilities.
