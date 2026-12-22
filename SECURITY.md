@@ -2,9 +2,9 @@
 
 ## Supported versions / Versioni supportate
 
-Security fixes are intended for the latest stable release of TabPanel. This project does not currently publish a separate long-term-support schedule or promise security updates for older releases. Users should update to the latest stable version when one is available.
+Security fixes are intended for the latest stable release of LazarusDeck. This project does not currently publish a separate long-term-support schedule or promise security updates for older releases. Users should update to the latest stable version when one is available.
 
-Le correzioni di sicurezza sono destinate all'ultima versione stabile di TabPanel. Il progetto al momento non pubblica un calendario di supporto a lungo termine e non garantisce aggiornamenti di sicurezza per le versioni precedenti. Si consiglia di aggiornare all'ultima versione stabile disponibile.
+Le correzioni di sicurezza sono destinate all'ultima versione stabile di LazarusDeck. Il progetto al momento non pubblica un calendario di supporto a lungo termine e non garantisce aggiornamenti di sicurezza per le versioni precedenti. Si consiglia di aggiornare all'ultima versione stabile disponibile.
 
 Pre-release builds are provided for evaluation and may change; they should not be treated as a supported stable version.
 
@@ -28,7 +28,7 @@ Se la segnalazione privata non è disponibile, non pubblicare dettagli tecnici i
 
 When reporting privately, include where possible:
 
-- Affected TabPanel version and operating system/device.
+- Affected LazarusDeck version and operating system/device.
 - A clear description of the potential impact.
 - Steps to reproduce, proof-of-concept or relevant logs, avoiding personal data and secrets.
 - Any known workaround.
@@ -36,7 +36,7 @@ When reporting privately, include where possible:
 
 Quando invii una segnalazione privata, includi se possibile:
 
-- Versione di TabPanel interessata e sistema operativo/dispositivo.
+- Versione di LazarusDeck interessata e sistema operativo/dispositivo.
 - Descrizione chiara del possibile impatto.
 - Passaggi per riprodurre il problema, proof-of-concept o log pertinenti, evitando dati personali e segreti.
 - Eventuali soluzioni temporanee conosciute.
