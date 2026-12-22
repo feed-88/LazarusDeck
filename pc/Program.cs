@@ -14,7 +14,7 @@ static class Program
         using var mutex = new Mutex(true, @"Local\TabPanelAgent", out bool first);
         if (!first)
         {
-            MessageBox.Show("TabPanel è già in esecuzione: cerca l'icona vicino all'orologio.", "TabPanel",
+            MessageBox.Show("LazarusDeck è già in esecuzione: cerca l'icona vicino all'orologio.", "LazarusDeck",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
@@ -26,8 +26,8 @@ static class Program
         try { server.Start(); }
         catch (Exception e)
         {
-            MessageBox.Show($"Impossibile usare la porta {port}: {e.Message}\nUn'altra copia di TabPanel (o il vecchio agente Python) è in esecuzione?",
-                "TabPanel", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show($"Impossibile usare la porta {port}: {e.Message}\nUn'altra copia di LazarusDeck (o il vecchio agente Python) è in esecuzione?",
+                "LazarusDeck", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
         stats.Start();
@@ -69,12 +69,12 @@ sealed class TrayContext : ApplicationContext
         _icon = new NotifyIcon
         {
             Icon = new Icon(s),
-            Text = "TabPanel - " + url.Replace("http://", ""),
+            Text = "LazarusDeck - " + url.Replace("http://", ""),
             ContextMenuStrip = menu,
             Visible = true,
         };
         _icon.MouseDoubleClick += (_, e) => { if (e.Button == MouseButtons.Left) ShowPin3(); };
-        _icon.BalloonTipTitle = "TabPanel attivo";
+        _icon.BalloonTipTitle = "LazarusDeck attivo";
         _icon.BalloonTipText = "Sul tablet apri " + url;
         _icon.ShowBalloonTip(4000);
     }
@@ -116,7 +116,7 @@ sealed class TrayContext : ApplicationContext
         }
         catch (Exception e)
         {
-            MessageBox.Show("Impossibile modificare l'avvio automatico: " + e.Message, "TabPanel");
+            MessageBox.Show("Impossibile modificare l'avvio automatico: " + e.Message, "LazarusDeck");
         }
     }
 
