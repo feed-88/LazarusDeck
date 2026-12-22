@@ -34,7 +34,7 @@ import java.util.UUID;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Full-screen WebView showing the TabPanel page served by the PC agent. */
+/** Full-screen WebView showing the LazarusDeck page served by the PC agent. */
 public class MainActivity extends Activity {
     private static final String PREFS = "tabpanel";
     private static final String KEY_ADDR = "addr";   // host:port
@@ -274,7 +274,7 @@ public class MainActivity extends Activity {
     }
 
     private void showPairError(String message) {
-        new AlertDialog.Builder(this).setTitle("TabPanel").setMessage(message)
+        new AlertDialog.Builder(this).setTitle("LazarusDeck").setMessage(message)
                 .setPositiveButton("Riprova", new DialogInterface.OnClickListener() {
                     @Override public void onClick(DialogInterface d, int w) { promptPin(); }
                 }).setNegativeButton("Annulla", new DialogInterface.OnClickListener() {
