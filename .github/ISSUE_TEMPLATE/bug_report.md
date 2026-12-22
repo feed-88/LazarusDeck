@@ -20,7 +20,7 @@ Descrivi chiaramente il problema.
 ## Actual behavior / Comportamento riscontrato
 
 ## Environment / Ambiente
-- TabPanel version / Versione:
+- LazarusDeck version / Versione:
 - Windows version / Versione Windows:
 - Android version and device (if applicable) / Versione Android e dispositivo (se pertinente):
 - Network setup / Configurazione rete:

@@ -1,10 +1,10 @@
-# TabPanel
+# LazarusDeck
 
 **English** | [Italiano](README.it.md)
 
 Turn an Android tablet (including older Android 4.4 devices) or an Android TV into a control panel for your Windows PC. Monitor system performance in real time, use your tablet as a remote touchpad and keyboard, control media playback, and launch installed games — all over your local network.
 
-[**Download the latest release**](https://github.com/feed-88/TabPanel/releases/latest) · [Report a bug](https://github.com/feed-88/TabPanel/issues) · [MIT License](LICENSE)
+[**Download the latest release**](https://github.com/feed-88/LazarusDeck/releases/latest) · [Report a bug](https://github.com/feed-88/LazarusDeck/issues) · [MIT License](LICENSE)
 
 **Project guidelines:** [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
 
@@ -23,7 +23,7 @@ Turn an Android tablet (including older Android 4.4 devices) or an Android TV in
 
 ## How it works
 
-TabPanel has two components:
+LazarusDeck has two components:
 
 1. **Windows agent** — a self-contained Windows application that hosts the local HTTP server, collects system statistics, handles remote input and scans supported game launchers.
 2. **Android app** — discovers and connects to the PC over the local network, asks for the pairing PIN at startup, and displays the monitoring, control and game-launching pages in a WebView.
@@ -32,7 +32,7 @@ The PC and Android device must be connected to the same local network. No cloud 
 
 ## Download and install
 
-Get the latest version from the [GitHub Releases page](https://github.com/feed-88/TabPanel/releases/latest).
+Get the latest version from the [GitHub Releases page](https://github.com/feed-88/LazarusDeck/releases/latest).
 
 | File | Install on | Requirements |
 |---|---|---|
@@ -45,20 +45,20 @@ The version number is included in the Git tag and release title, not in the down
 
 1. Download and run `TabPanel.exe` from the release.
 2. When Windows Firewall prompts you, allow access on **private networks**.
-3. TabPanel appears in the system tray, near the clock. Open its menu to launch the panel, manage the pairing PIN, or enable startup with Windows.
+3. LazarusDeck appears in the system tray, near the clock. Open its menu to launch the panel, manage the pairing PIN, or enable startup with Windows.
 4. To change the pairing PIN, open **Gestione PIN** from the tray menu and choose **Regenerate PIN**. The new PIN is required for future pairings; devices already paired remain connected.
 
 ### Android tablet or TV
 
 1. Download and install `TabPanel.apk` from the release. You may need to allow installation from unknown sources.
-2. Launch TabPanel. It automatically searches for PCs running the agent on the local network.
+2. Launch LazarusDeck. It automatically searches for PCs running the agent on the local network.
 3. Select your PC. If it is not listed, choose **Manual address** and enter `IP:8765`.
 4. Enter the six-digit PIN shown by the Windows agent when the native Android pairing prompt appears. The PIN is requested at app startup, even if the device has been paired before; a saved token does not bypass this check.
 5. After successful pairing, the app opens the panel. You can then use monitoring, touchpad, keyboard and game-launching features.
 
 ## Updates and new versions
 
-Windows and Android installation files are generated automatically when a version tag is pushed. Both files are published on the [GitHub Releases page](https://github.com/feed-88/TabPanel/releases/latest).
+Windows and Android installation files are generated automatically when a version tag is pushed. Both files are published on the [GitHub Releases page](https://github.com/feed-88/LazarusDeck/releases/latest).
 
 The Git tag is the source of truth for release versioning. The shared versioning logic derives the Windows assembly/file/informational versions and the Android versionName/versionCode from that tag. The tracked Android manifest intentionally contains no hard-coded version.
 
@@ -81,7 +81,7 @@ For normal use, simply download the two release files:
 
 The six-digit PIN shown by the Windows agent is used to pair Android devices. At startup, the Android app prompts for the PIN before loading the panel, including on devices that already have a saved pairing token.
 
-TabPanel uses a single six-digit PIN for pairing; there are no separate PIN 1, PIN 2 or PIN 3 codes. Each paired installation has its own device identity and token. The Windows agent validates the token against the associated device. A device must pair again if its own token is revoked; changing the PIN does not invalidate existing device tokens.
+LazarusDeck uses a single six-digit PIN for pairing; there are no separate PIN 1, PIN 2 or PIN 3 codes. Each paired installation has its own device identity and token. The Windows agent validates the token against the associated device. A device must pair again if its own token is revoked; changing the PIN does not invalidate existing device tokens.
 
 To regenerate the PIN, open **Gestione PIN** from the Windows tray menu and select **Regenerate PIN**. The new PIN is used for devices paired from that point onward. Devices already associated remain authorized and do not need to pair again.
 
@@ -89,17 +89,17 @@ Failed PIN attempts are rate-limited per device and also by source address to ma
 
 ## Network and security
 
-- TabPanel uses **unencrypted HTTP** on the local network. Use it only on a trusted network; pairing and CSRF protections do not encrypt LAN traffic.
+- LazarusDeck uses **unencrypted HTTP** on the local network. Use it only on a trusted network; pairing and CSRF protections do not encrypt LAN traffic.
 - The Windows agent binds HTTP to loopback and selected private IPv4 LAN addresses, and UDP discovery only to the selected LAN addresses, instead of listening on every network interface. Selection is based on active Ethernet/Wi-Fi adapters with RFC 1918 IPv4 addresses; adapter names and VPNs are not inspected, and a default gateway is not required. Listeners are refreshed when Windows reports an address change.
 - Remote control and game launching require a valid device pairing and token.
 - PIN attempts are rate-limited: repeated failures trigger temporary throttling per device and per source address.
 - Browser-based POST requests are checked for same-origin context and JSON content. The native Android pairing request has a narrowly scoped exception because it does not send browser Origin/Referer headers; it still requires the PIN and is rate-limited.
 - The PIN reset endpoint requires a same-origin request and a loopback host/connection.
 - Read-only web pages and the system statistics endpoint are accessible to devices on the same local network and do not require pairing.
-- TabPanel has one pairing PIN. Regenerating it changes the code required for new pairings but does not revoke tokens or disconnect devices already paired.
+- LazarusDeck has one pairing PIN. Regenerating it changes the code required for new pairings but does not revoke tokens or disconnect devices already paired.
 - The Android app can launch only games discovered by the installed-game scan; it does not accept arbitrary commands or paths.
 
-**Important:** do not expose TabPanel directly to the internet or use it on an untrusted network. HTTP traffic on the LAN is not encrypted, so use a trusted network. LAN selection is intentionally simple: active Ethernet/Wi-Fi adapters with RFC 1918 private IPv4 addresses are included, without inspecting adapter names or detecting VPNs. A VPN that exposes such an address through an Ethernet/Wi-Fi interface may therefore be included.
+**Important:** do not expose LazarusDeck directly to the internet or use it on an untrusted network. HTTP traffic on the LAN is not encrypted, so use a trusted network. LAN selection is intentionally simple: active Ethernet/Wi-Fi adapters with RFC 1918 private IPv4 addresses are included, without inspecting adapter names or detecting VPNs. A VPN that exposes such an address through an Ethernet/Wi-Fi interface may therefore be included.
 
 ## Tests and development
 
@@ -112,8 +112,8 @@ For build instructions, test commands, Android signing and contribution guidelin
 - Windows does not allow remote control of elevated (administrator) windows, the lock screen or UAC prompts.
 - Games launch in the currently logged-in Windows session; they cannot be started while the PC is locked.
 - Game detection relies on launcher manifests and local installation registrations; future changes to those formats may require updates.
-- TabPanel is not a desktop or game streaming solution. For streaming, consider tools such as Sunshine and Moonlight.
+- LazarusDeck is not a desktop or game streaming solution. For streaming, consider tools such as Sunshine and Moonlight.
 
 ## License
 
-TabPanel is released under the [MIT License](LICENSE).
+LazarusDeck is released under the [MIT License](LICENSE).

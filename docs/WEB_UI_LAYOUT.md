@@ -1,6 +1,6 @@
 # Shared Web UI Layout
 
-This guide defines the reusable visual structure for TabPanel web pages. The Windows HTTP server injects `web/sidebar.html` at `<!-- SIDEBAR -->` and `web/shared.css` at `<!-- TP_SHARED_STYLES -->`. Keep both placeholders exactly once in every embedded page that uses the shared interface.
+This guide defines the reusable visual structure for LazarusDeck web pages. The Windows HTTP server injects `web/sidebar.html` at `<!-- SIDEBAR -->` and `web/shared.css` at `<!-- TP_SHARED_STYLES -->`. Keep both placeholders exactly once in every embedded page that uses the shared interface.
 
 ## Page structure
 
