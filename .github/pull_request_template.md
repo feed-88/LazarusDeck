@@ -32,3 +32,5 @@ Other documentation updated, if applicable / Altra documentazione aggiornata, se
 ## Risks and follow-up / Rischi e attività successive
 
 <!-- Known limitations, migration notes or follow-up work. / Limitazioni note, note di migrazione o attività successive. -->
+
+<!-- Keep the documentation-impact checkbox label and Markdown syntax unchanged; CI validates the exact option. -->
