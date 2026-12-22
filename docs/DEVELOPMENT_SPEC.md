@@ -1,20 +1,20 @@
-# TabPanel Development Specification / Specifica di sviluppo
+# LazarusDeck Development Specification / Specifica di sviluppo
 
-This document defines the development rules that keep TabPanel reliable, secure, maintainable and accurately documented. It is the reference for contributors and automated checks.
+This document defines the development rules that keep LazarusDeck reliable, secure, maintainable and accurately documented. It is the reference for contributors and automated checks.
 
-Questo documento definisce le regole di sviluppo per mantenere TabPanel affidabile, sicuro, manutenibile e documentato correttamente. È il riferimento per chi contribuisce al progetto e per i controlli automatici.
+Questo documento definisce le regole di sviluppo per mantenere LazarusDeck affidabile, sicuro, manutenibile e documentato correttamente. È il riferimento per chi contribuisce al progetto e per i controlli automatici.
 
 ## 1. Product and architecture principles / Principi di prodotto e architettura
 
 - Preserve the two-part product model: the Windows agent hosts the local service and the Android client provides the touch-oriented interface.
 - Keep the product usable on supported older Android devices. Android 4.4 / API 19 is the documented minimum; do not raise it without an explicit compatibility decision and matching documentation.
-- TabPanel is designed for a trusted local network and does not require a cloud service. Do not silently introduce cloud dependencies or external network exposure.
+- LazarusDeck is designed for a trusted local network and does not require a cloud service. Do not silently introduce cloud dependencies or external network exposure.
 - Keep responsibilities clear between Windows, Android and the web interface. Avoid duplicating business rules or version calculations across components.
 - Prefer small, focused changes that preserve existing user workflows unless a deliberate behavior change is part of the task.
 
 - Preservare il modello composto da due parti: l'agente Windows ospita il servizio locale e il client Android fornisce l'interfaccia touch.
 - Mantenere la compatibilità con i dispositivi Android meno recenti supportati. Android 4.4 / API 19 è il requisito minimo documentato: non elevarlo senza una decisione esplicita e il relativo aggiornamento della documentazione.
-- TabPanel è progettato per una rete locale fidata e non richiede servizi cloud. Non introdurre silenziosamente dipendenze cloud o esposizione verso reti esterne.
+- LazarusDeck è progettato per una rete locale fidata e non richiede servizi cloud. Non introdurre silenziosamente dipendenze cloud o esposizione verso reti esterne.
 - Mantenere chiare le responsabilità tra Windows, Android e interfaccia web. Evitare di duplicare regole applicative o calcoli delle versioni nei diversi componenti.
 - Preferire modifiche piccole e circoscritte, preservando i flussi d'uso esistenti salvo quando un cambiamento intenzionale del comportamento fa parte dell'attività.
 
