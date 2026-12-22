@@ -1,10 +1,10 @@
-# TabPanel
+# LazarusDeck
 
 [English](README.md) | **Italiano**
 
 Trasforma un tablet Android (anche datato, da Android 4.4) o una Android TV in un pannello di controllo per il tuo PC Windows. Monitora le prestazioni del sistema in tempo reale, usa il tablet come touchpad e tastiera remoti, controlla la riproduzione multimediale e avvia i giochi installati: tutto attraverso la rete locale.
 
-[**Scarica l'ultima versione**](https://github.com/feed-88/TabPanel/releases/latest) · [Segnala un problema](https://github.com/feed-88/TabPanel/issues) · [Licenza MIT](LICENSE)
+[**Scarica l'ultima versione**](https://github.com/feed-88/LazarusDeck/releases/latest) · [Segnala un problema](https://github.com/feed-88/LazarusDeck/issues) · [Licenza MIT](LICENSE)
 
 **Linee guida del progetto:** [Contribuire](CONTRIBUTING.md) · [Politica di sicurezza](SECURITY.md) · [Codice di condotta](CODE_OF_CONDUCT.md)
 
@@ -23,7 +23,7 @@ Trasforma un tablet Android (anche datato, da Android 4.4) o una Android TV in u
 
 ## Come funziona
 
-TabPanel è composto da due parti:
+LazarusDeck è composto da due parti:
 
 1. **Agente Windows** — un'applicazione autonoma che ospita il server HTTP locale, raccoglie le statistiche del sistema, gestisce gli input remoti e cerca i giochi nei launcher supportati.
 2. **App Android** — individua e raggiunge il PC attraverso la rete locale, richiede il PIN di associazione all'avvio e mostra le pagine di monitoraggio, controllo e avvio dei giochi tramite WebView.
@@ -32,7 +32,7 @@ Il PC e il dispositivo Android devono essere collegati alla stessa rete locale. 
 
 ## Download e installazione
 
-Scarica l'ultima versione dalla pagina [GitHub Releases](https://github.com/feed-88/TabPanel/releases/latest).
+Scarica l'ultima versione dalla pagina [GitHub Releases](https://github.com/feed-88/LazarusDeck/releases/latest).
 
 | File | Dove installarlo | Requisiti |
 |---|---|---|
@@ -45,20 +45,20 @@ Il numero di versione è indicato nel tag Git e nel titolo della release, non ne
 
 1. Scarica e avvia il file `TabPanel.exe` dalla release.
 2. Quando Windows Firewall lo richiede, consenti l'accesso sulle **reti private**.
-3. TabPanel compare nell'area di notifica, vicino all'orologio. Dal menu puoi aprire il pannello, gestire il PIN di associazione oppure attivare l'avvio automatico con Windows.
+3. LazarusDeck compare nell'area di notifica, vicino all'orologio. Dal menu puoi aprire il pannello, gestire il PIN di associazione oppure attivare l'avvio automatico con Windows.
 4. Per cambiare il PIN di associazione, apri **Gestione PIN** dal menu dell'area di notifica e seleziona **Rigenera PIN**. Il nuovo PIN sarà richiesto per le associazioni future; i dispositivi già associati resteranno collegati.
 
 ### Tablet Android o TV
 
 1. Scarica e installa `TabPanel.apk` dalla release. Potrebbe essere necessario consentire l'installazione da origini sconosciute.
-2. Avvia TabPanel: l'app cerca automaticamente i PC con l'agente attivo sulla rete locale.
+2. Avvia LazarusDeck: l'app cerca automaticamente i PC con l'agente attivo sulla rete locale.
 3. Seleziona il tuo PC. Se non compare, scegli **Indirizzo manuale** e inserisci `IP:8765`.
 4. Quando compare la richiesta nativa Android, inserisci il PIN a sei cifre mostrato dall'agente Windows. Il PIN viene richiesto all'avvio dell'app anche se il dispositivo era già stato associato: un token salvato non salta questo controllo.
 5. Dopo l'associazione corretta, si apre il pannello. Puoi utilizzare monitoraggio, touchpad, tastiera e avvio dei giochi.
 
 ## Aggiornamenti e nuove versioni
 
-I file di installazione per Windows e Android vengono generati automaticamente quando viene pubblicato un tag di versione e sono disponibili nella pagina [GitHub Releases](https://github.com/feed-88/TabPanel/releases/latest).
+I file di installazione per Windows e Android vengono generati automaticamente quando viene pubblicato un tag di versione e sono disponibili nella pagina [GitHub Releases](https://github.com/feed-88/LazarusDeck/releases/latest).
 
 Il tag Git è la fonte di verità per la versione delle release. La logica di versionamento condivisa ricava da quel tag le versioni dell'assembly, del file e delle informazioni Windows, oltre a versionName e versionCode Android. Il manifest Android mantenuto nel repository non contiene volutamente numeri di versione fissi.
 
@@ -81,7 +81,7 @@ Per l'utilizzo normale è sufficiente scaricare i due file della release:
 
 Il PIN a sei cifre mostrato dall'agente Windows serve ad associare i dispositivi Android. All'avvio, l'app Android richiede il PIN prima di caricare il pannello, anche sui dispositivi che dispongono già di un token di associazione salvato.
 
-TabPanel utilizza un unico PIN a sei cifre per l'associazione: non esistono codici PIN 1, PIN 2 o PIN 3 separati. Ogni installazione associata dispone di una propria identità e di un token dedicato. L'agente Windows verifica il token rispetto al dispositivo a cui è associato. Un dispositivo deve essere associato nuovamente se viene revocato il suo token; la modifica del PIN non invalida i token dei dispositivi già associati.
+LazarusDeck utilizza un unico PIN a sei cifre per l'associazione: non esistono codici PIN 1, PIN 2 o PIN 3 separati. Ogni installazione associata dispone di una propria identità e di un token dedicato. L'agente Windows verifica il token rispetto al dispositivo a cui è associato. Un dispositivo deve essere associato nuovamente se viene revocato il suo token; la modifica del PIN non invalida i token dei dispositivi già associati.
 
 Per rigenerare il PIN, apri **Gestione PIN** dal menu dell'area di notifica di Windows e seleziona **Rigenera PIN**. Il nuovo PIN sarà utilizzato per le associazioni successive. I dispositivi già associati restano autorizzati e non devono essere associati nuovamente.
 
@@ -89,17 +89,17 @@ I tentativi PIN errati sono limitati sia per dispositivo sia per indirizzo sorge
 
 ## Rete e sicurezza
 
-- TabPanel utilizza **HTTP non cifrato** sulla rete locale. Usalo soltanto su una rete fidata: l'associazione e le protezioni CSRF non cifrano il traffico LAN.
+- LazarusDeck utilizza **HTTP non cifrato** sulla rete locale. Usalo soltanto su una rete fidata: l'associazione e le protezioni CSRF non cifrano il traffico LAN.
 - L'agente Windows associa il server HTTP a loopback e agli indirizzi IPv4 privati LAN selezionati, e la discovery UDP soltanto agli indirizzi LAN, invece di ascoltare su tutte le interfacce. La selezione considera le schede Ethernet/Wi-Fi attive con indirizzi IPv4 privati RFC 1918: non analizza i nomi delle schede e non rileva le VPN. Non è necessario avere un gateway predefinito. I listener vengono aggiornati quando Windows segnala un cambio di indirizzo.
 - Il controllo remoto e l'avvio dei giochi richiedono un'associazione valida e il relativo token del dispositivo.
 - I tentativi PIN sono soggetti a limitazione: ripetuti errori attivano un blocco temporaneo per dispositivo e per indirizzo sorgente.
 - Le richieste POST provenienti dal browser vengono controllate per verificare l'origine e il contenuto JSON. La richiesta di associazione nativa Android ha un'eccezione circoscritta perché non invia gli header browser Origin/Referer; continua comunque a richiedere il PIN ed è soggetta al rate limiting.
 - L'endpoint di rigenerazione del PIN richiede una richiesta same-origin e una connessione/host loopback.
 - Le pagine web di sola consultazione e l'endpoint delle statistiche di sistema sono accessibili ai dispositivi sulla stessa rete locale e non richiedono l'associazione.
-- TabPanel utilizza un solo PIN di associazione. La sua rigenerazione cambia il codice richiesto per le nuove associazioni, ma non revoca i token né scollega i dispositivi già associati.
+- LazarusDeck utilizza un solo PIN di associazione. La sua rigenerazione cambia il codice richiesto per le nuove associazioni, ma non revoca i token né scollega i dispositivi già associati.
 - L'app Android può avviare soltanto i giochi individuati dalla scansione: non accetta comandi o percorsi arbitrari.
 
-**Importante:** non esporre direttamente TabPanel a Internet e non utilizzarlo su reti non fidate. Il traffico HTTP sulla rete locale non è cifrato. La selezione LAN è volutamente semplice: include le schede Ethernet/Wi-Fi attive con indirizzi IPv4 privati RFC 1918, senza analizzare i nomi delle schede né rilevare le VPN. Una VPN che espone un indirizzo di questo tipo tramite un'interfaccia Ethernet/Wi-Fi potrebbe quindi essere inclusa.
+**Importante:** non esporre direttamente LazarusDeck a Internet e non utilizzarlo su reti non fidate. Il traffico HTTP sulla rete locale non è cifrato. La selezione LAN è volutamente semplice: include le schede Ethernet/Wi-Fi attive con indirizzi IPv4 privati RFC 1918, senza analizzare i nomi delle schede né rilevare le VPN. Una VPN che espone un indirizzo di questo tipo tramite un'interfaccia Ethernet/Wi-Fi potrebbe quindi essere inclusa.
 
 ## Test e sviluppo
 
@@ -112,8 +112,8 @@ Per le istruzioni di compilazione, i comandi di test, la firma Android e le line
 - Windows non consente il controllo remoto delle finestre avviate come amministratore, della schermata di blocco o delle richieste UAC.
 - I giochi vengono avviati nella sessione Windows attualmente aperta; non possono partire se il PC è bloccato.
 - Il rilevamento dei giochi dipende dai manifest e dalle registrazioni locali dei launcher: modifiche future ai relativi formati potrebbero richiedere aggiornamenti.
-- TabPanel non è un sistema di streaming del desktop o dei giochi. Per lo streaming puoi valutare strumenti come Sunshine e Moonlight.
+- LazarusDeck non è un sistema di streaming del desktop o dei giochi. Per lo streaming puoi valutare strumenti come Sunshine e Moonlight.
 
 ## Licenza
 
-TabPanel è distribuito con [licenza MIT](LICENSE).
+LazarusDeck è distribuito con [licenza MIT](LICENSE).
