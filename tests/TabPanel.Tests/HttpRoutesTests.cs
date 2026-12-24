@@ -47,6 +47,16 @@ public class HttpRoutesTests
     }
 
     [Theory]
+    [InlineData("since=-1")]
+    [InlineData("since=not-a-number")]
+    public void Stats_InvalidSinceFallsBackToFullHistory(string query)
+    {
+        var response = Invoke(CreateRoutes(), "GET", "/api/stats", query: query);
+        Assert.StartsWith("HTTP/1.1 200 OK", response);
+        Assert.Contains("\"history_full\":true", response);
+    }
+
+    [Theory]
     [InlineData("GET", "/api/games")]
     [InlineData("GET", "/api/cover")]
     [InlineData("POST", "/api/launch")]
