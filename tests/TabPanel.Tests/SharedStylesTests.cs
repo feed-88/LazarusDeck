@@ -65,7 +65,7 @@ public class SharedStylesTests
         Assert.Contains("id=\"tp-connection\"", dashboard);
         Assert.DoesNotContain("$('title').textContent", dashboard);
         Assert.Contains("function setConnection(online,host)", dashboard);
-        Assert.Contains("id=\"clock\"", dashboard);
+        Assert.DoesNotContain("id=\"clock\"", dashboard);
         Assert.Contains("id=\"bReset\"", dashboard);
         Assert.Contains("id=\"sum\"", dashboard);
         Assert.Contains("id=\"detail\"", dashboard);
@@ -77,6 +77,18 @@ public class SharedStylesTests
         Assert.Contains("id=\"light\"", settings);
         Assert.Contains("id=\"card-options\"", settings);
         Assert.Contains("data-card=\"dsk\"", settings);
+    }
+
+    [Fact]
+    public void EverySection_ShowsPcConnectionAndDeviceInTheHeader()
+    {
+        foreach (string page in Pages)
+        {
+            string html = ReadResource(page);
+            Assert.Contains("id=\"tp-connection\"", html);
+            Assert.Contains("id=\"tp-device\"", html);
+            Assert.Contains("/api/stats", html);
+        }
     }
 
     [Fact]
