@@ -39,16 +39,19 @@ sealed class HttpServer
     }
 
     /// <summary>Expands the shared placeholders of a web page template.</summary>
-    internal static byte[] BuildPage(string template, string sidebar, string sharedStyles) =>
+    internal static byte[] BuildPage(string template, string sidebar, string sharedStyles, string dashboardStyles = "") =>
         Encoding.UTF8.GetBytes(template
             .Replace("<!-- SIDEBAR -->", sidebar, StringComparison.Ordinal)
-            .Replace("<!-- TP_SHARED_STYLES -->", "<style id=\"tp-shared-styles\">" + sharedStyles + "</style>", StringComparison.Ordinal));
+            .Replace("<!-- TP_SHARED_STYLES -->", "<style id=\"tp-shared-styles\">" + sharedStyles + "</style>", StringComparison.Ordinal)
+            .Replace("<!-- TP_DASHBOARD_STYLES -->", dashboardStyles.Length == 0 ? "" : "<style id=\"tp-dashboard-styles\">" + dashboardStyles + "</style>", StringComparison.Ordinal));
 
     public void Start()
     {
         string sidebar = Encoding.UTF8.GetString(Resource("sidebar.html"));
         string sharedStyles = Encoding.UTF8.GetString(Resource("shared.css"));
-        byte[] Page(string name) => BuildPage(Encoding.UTF8.GetString(Resource(name)), sidebar, sharedStyles);
+        string dashboardStyles = Encoding.UTF8.GetString(Resource("dashboard.css"));
+        byte[] Page(string name) => BuildPage(Encoding.UTF8.GetString(Resource(name)), sidebar, sharedStyles,
+            name == "panel.html" ? dashboardStyles : "");
         _pages["/"] = _pages["/index.html"] = Page("panel.html");
         _pages["/control"] = Page("control.html");
         _pages["/giochi"] = Page("games.html");
