@@ -16,7 +16,7 @@ sealed class Pin3Form : Form
 
     public Pin3Form()
     {
-        Text = "TabPanel - Gestione PIN";
+        Text = "LazarusDeck - Gestione PIN";
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
@@ -69,7 +69,7 @@ sealed class Pin3Form : Form
         };
         var infoText = new Label
         {
-            Text = "Il PIN permette di associare nuovi dispositivi a TabPanel in modo semplice e sicuro.",
+            Text = "Il PIN permette di associare nuovi dispositivi a LazarusDeck in modo semplice e sicuro.",
             Location = new Point(64, 8),
             Size = new Size(630, 46),
             TextAlign = ContentAlignment.MiddleLeft,
