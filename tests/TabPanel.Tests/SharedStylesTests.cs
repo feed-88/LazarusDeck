@@ -104,6 +104,21 @@ public class SharedStylesTests
     }
 
     [Fact]
+    public void MainPages_UseTheSharedBannerInspiredBackground()
+    {
+        string shared = ReadResource("shared.css");
+        Assert.Contains("linear-gradient(105deg,#113053 0%,#0c192b 58%,#0a1321 100%)", shared);
+        Assert.Contains("linear-gradient(110deg,#d9eaff 0%,#eaf2fb 55%,#f6f9fd 100%)", shared);
+
+        foreach (string page in new[] { "panel.html", "games.html", "settings.html", "info.html" })
+        {
+            string html = ReadResource(page);
+            Assert.Contains("<!-- TP_SHARED_STYLES -->", html);
+            Assert.DoesNotContain("Shared ambient background", html);
+        }
+    }
+
+    [Fact]
     public void EmbeddedWebAssets_AvoidCssUnsupportedByAndroid44WebView()
     {
         // Android 4.4 (API 19) is the documented minimum and ships a Chromium 30 WebView,
