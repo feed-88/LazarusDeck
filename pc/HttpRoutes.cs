@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 
 namespace TabPanel;
 
-/// <summary>Maps HTTP requests to TabPanel pages and application APIs.</summary>
+/// <summary>Maps HTTP requests to LazarusDeck pages and application APIs.</summary>
 sealed class HttpRoutes
 {
     readonly int _port;
@@ -71,7 +71,7 @@ sealed class HttpRoutes
             {
                 string version = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
                     ?? Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "Sconosciuta";
-                HttpServer.SendJson(ns, 200, new { name = "TabPanel", version, developer = "feed-88", repository = "https://github.com/feed-88/LazarusDeck" }, close);
+                HttpServer.SendJson(ns, 200, new { name = "LazarusDeck", version, developer = "feed-88", repository = "https://github.com/feed-88/LazarusDeck" }, close);
                 return true;
             }
             if (_pages.TryGetValue(path, out var page)) { HttpServer.Send(ns, 200, page, "text/html; charset=utf-8", close); return true; }
