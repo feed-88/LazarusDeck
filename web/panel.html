@@ -101,7 +101,6 @@ body.light{background-color:#eef2f7!important;background-image:radial-gradient(e
     <div id="tp-device">PC: --</div>
   </div>
   <div class="tp-page-actions tp-dashboard-actions">
-    <div id="clock">--:--:--</div>
     <button class="btn" id="bReset" type="button">Reset statistiche</button>
   </div>
 </header>
@@ -399,7 +398,6 @@ function render(s){
 }
 
 function setConnection(online,host){var el=$('tp-connection');el.className=online?'online':'offline';$('tp-connection-label').textContent=online?'PC connesso':'PC non raggiungibile';$('tp-device').textContent=online?'PC: '+(host||'connesso'):'PC: non disponibile';}
-function tick(){var d=new Date();$('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());}
 function poll(){
   var x=new XMLHttpRequest(),url='/api/stats';
   if(historySequence!==null)url+='?since='+historySequence+'&_='+new Date().getTime();
@@ -416,7 +414,7 @@ function poll(){
   };
   x.send();
 }
-tick();setInterval(tick,1000);poll();
+poll();
 })();
 </script>
 </body>
