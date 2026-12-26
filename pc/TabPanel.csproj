@@ -6,7 +6,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>TabPanel</AssemblyName>
+    <AssemblyName>LazarusDeck</AssemblyName>
     <RootNamespace>TabPanel</RootNamespace>
     <ApplicationIcon>tabpanel.ico</ApplicationIcon>
     <InvariantGlobalization>true</InvariantGlobalization>
