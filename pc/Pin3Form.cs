@@ -223,7 +223,7 @@ sealed class Pin3Form : Form
     void RemoveDevice(string id)
     {
         if (MessageBox.Show(
-            "Rimuovere il dispositivo selezionato? Non potrà più controllare TabPanel finché non verrà associato di nuovo.",
+            "Rimuovere il dispositivo selezionato? Non potrà più controllare LazarusDeck finché non verrà associato di nuovo.",
             "Conferma rimozione", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
 
         Remote.RemovePairedDevice(id);
