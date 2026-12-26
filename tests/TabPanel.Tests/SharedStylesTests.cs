@@ -60,7 +60,7 @@ public class SharedStylesTests
         Assert.Contains("tp-page-shell", dashboard);
         Assert.Contains("tp-page-header", dashboard);
         Assert.Contains("tp-page-actions", dashboard);
-        Assert.Contains("tp-page-intro", dashboard);
+        Assert.DoesNotContain("tp-page-intro", dashboard);
         Assert.Contains("tp-page-card", dashboard);
         Assert.Contains("id=\"tp-connection\"", dashboard);
         Assert.DoesNotContain("$('title').textContent", dashboard);
@@ -71,12 +71,13 @@ public class SharedStylesTests
         Assert.Contains("id=\"detail\"", dashboard);
         Assert.Contains("tp-page-shell", settings);
         Assert.Contains("tp-page-header", settings);
-        Assert.Contains("tp-page-intro", settings);
+        Assert.DoesNotContain("tp-page-intro", settings);
         Assert.Contains("tp-page-card", settings);
         Assert.Contains("id=\"dark\"", settings);
         Assert.Contains("id=\"light\"", settings);
         Assert.Contains("id=\"card-options\"", settings);
         Assert.Contains("data-card=\"dsk\"", settings);
+        Assert.DoesNotContain("PERSONALIZZAZIONE", settings);
     }
 
     [Fact]
