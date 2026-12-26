@@ -1,4 +1,4 @@
-name: Build and release TabPanel
+name: Build and release LazarusDeck
 
 on:
   push:
@@ -54,7 +54,7 @@ jobs:
       - name: Prepare Android build tools layout
         shell: pwsh
         run: |
-          $tools = Join-Path (Split-Path -Parent $env:GITHUB_WORKSPACE) 'tabpanel-tools'
+          $tools = Join-Path (Split-Path -Parent $env:GITHUB_WORKSPACE) 'lazarusdeck-tools'
           $jdkRoot = Join-Path $tools 'jdk'
           New-Item -ItemType Directory -Force $jdkRoot | Out-Null
           $jdkLink = Join-Path $jdkRoot 'temurin-17'
@@ -78,7 +78,7 @@ jobs:
               throw "Android signing is not configured. Add the repository secret '$name'. See the setup instructions in README.it.md."
             }
           }
-          $path = Join-Path $env:RUNNER_TEMP 'tabpanel-release.keystore'
+          $path = Join-Path $env:RUNNER_TEMP 'lazarusdeck-release.keystore'
           [IO.File]::WriteAllBytes($path, [Convert]::FromBase64String($env:ANDROID_KEYSTORE_BASE64))
           "ANDROID_KEYSTORE_PATH=$path" >> $env:GITHUB_ENV
 
@@ -89,7 +89,7 @@ jobs:
           $versionName = "${{ steps.version.outputs.version_name }}"
           dotnet publish pc/TabPanel.csproj -c Release -r win-x64 --self-contained true -p:Version=$version -p:AssemblyVersion=$version -p:FileVersion=$version -p:InformationalVersion=$versionName -o artifacts/windows
           if ($LASTEXITCODE) { throw 'Windows publish failed.' }
-          Copy-Item artifacts/windows/TabPanel.exe "artifacts/TabPanel.exe"
+          Copy-Item artifacts/windows/LazarusDeck.exe "artifacts/LazarusDeck.exe"
 
       - name: Build and sign Android APK
         shell: pwsh
@@ -101,15 +101,15 @@ jobs:
           ./android/build.ps1 -VersionCode ([int]"${{ steps.version.outputs.version_code }}") -VersionName "${{ steps.version.outputs.version_name }}"
           if ($LASTEXITCODE) { throw 'Android build failed.' }
           New-Item -ItemType Directory -Force artifacts | Out-Null
-          Copy-Item android/TabPanel.apk "artifacts/TabPanel.apk"
+          Copy-Item android/LazarusDeck.apk "artifacts/LazarusDeck.apk"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: TabPanel ${{ steps.version.outputs.version_name }}
+          name: LazarusDeck ${{ steps.version.outputs.version_name }}
           prerelease: ${{ steps.version.outputs.is_prerelease == 'true' }}
           generate_release_notes: true
           append_body: false
           files: |
-            artifacts/TabPanel.exe
-            artifacts/TabPanel.apk
+            artifacts/LazarusDeck.exe
+            artifacts/LazarusDeck.apk
