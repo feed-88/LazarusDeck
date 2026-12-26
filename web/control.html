@@ -57,33 +57,9 @@ html,body{margin:0;padding:0;height:100%;background:#0b0f14;color:#e6edf3;
 #pmsg{height:20px;color:#f85149;font-size:15px}
 #keypad{width:320px;max-width:90%;margin:6px auto 0;overflow:hidden}
 #keypad .btn{float:left;width:30%;margin:1.6%;height:52px;line-height:52px;font-size:24px;padding:0}
-
-/* Shared LazarusDeck navigation */
-#tp-sidebar{position:fixed;z-index:50;left:0;top:0;bottom:0;width:226px;background:#0d141e;border-right:1px solid #253244;
- display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;padding:22px 13px;color:#eaf1fa}
-#tp-logo{height:66px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:0 12px 20px;font-size:21px;font-weight:800;letter-spacing:.2px;white-space:nowrap}
-#tp-logo .mark{font-size:27px;color:#65b8ff;margin-right:10px}
-#tp-logo b{color:#65b8ff}
-#tp-links{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;margin-top:12px}
-.tp-link{height:54px;margin:4px 0;padding:0 13px;border-radius:8px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;color:#aab7c8;text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}
-.tp-link .ico{width:32px;display:inline-block;font-size:20px;text-align:left;color:#9eacc0}
-.tp-link.active{background:#123d79;color:#fff;box-shadow:inset 3px 0 #48baff}
-.tp-link.active .ico{color:#fff}
 #tp-foot{margin-top:auto;padding:12px;color:#65758a;font-size:11px;letter-spacing:1px;text-transform:uppercase}
 .tp-content{min-width:0}
-body.light #tp-sidebar{background:#f7f9fc;border-color:#d6dfe9;color:#20242b}
-body.light .tp-link{color:#596575}
-body.light .tp-link.active{background:#dcecff;color:#174b87}
-body.light .tp-link .ico{color:#64758a}
 @media(max-width:760px){
- #tp-sidebar{width:66px;padding:14px 7px}
- #tp-logo{height:58px;padding:0;justify-content:center;font-size:0}
- #tp-logo .mark{font-size:25px;margin:0}
- #tp-logo b,#tp-logo .word,#tp-foot{display:none}
- #tp-links{margin-top:14px}
- .tp-link{height:50px;padding:0;justify-content:center;margin:5px 0}
- .tp-link .ico{width:auto;text-align:center;font-size:21px}
- .tp-link .label{display:none}
  .tp-content{margin-left:0}
 }
 .tp-content{position:absolute;left:226px;right:0;top:0;bottom:0;overflow:hidden}
