@@ -382,7 +382,7 @@ public class MainActivity extends Activity {
         dialogOpen = true;
         handler.removeCallbacks(reload);
         final AlertDialog wait = new AlertDialog.Builder(this)
-                .setTitle("TabPanel")
+                .setTitle("LazarusDeck")
                 .setMessage("Cerco i PC sulla rete...")
                 .setCancelable(pref(KEY_ADDR).length() != 0)
                 .setOnCancelListener(new DialogInterface.OnCancelListener() {

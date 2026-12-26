@@ -1,4 +1,4 @@
-name: Build and test TabPanel
+name: Build and test LazarusDeck
 
 on:
   push:
@@ -97,7 +97,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $exe = Join-Path $PWD 'pc/bin/Release/net10.0-windows/win-x64/publish/TabPanel.exe'
+          $exe = Join-Path $PWD 'pc/bin/Release/net10.0-windows/win-x64/publish/LazarusDeck.exe'
           if (-not (Test-Path $exe)) { throw "Windows EXE not found: $exe" }
           if ((Get-Item $exe).Length -le 0) { throw 'Windows EXE is empty' }
           Write-Host "Windows EXE validation passed: $exe"
@@ -105,8 +105,8 @@ jobs:
       - name: Upload Windows executable
         uses: actions/upload-artifact@v6
         with:
-          name: TabPanel-Windows-x64
-          path: pc/bin/Release/net10.0-windows/win-x64/publish/TabPanel.exe
+          name: LazarusDeck-Windows-x64
+          path: pc/bin/Release/net10.0-windows/win-x64/publish/LazarusDeck.exe
           if-no-files-found: error
           retention-days: 14
 
@@ -160,7 +160,7 @@ jobs:
               throw "Android release signing is not configured. Add the repository secret '$name'; CI will not create a debug-signed distributable APK."
             }
           }
-          $path = Join-Path $env:RUNNER_TEMP 'tabpanel-release.keystore'
+          $path = Join-Path $env:RUNNER_TEMP 'lazarusdeck-release.keystore'
           [IO.File]::WriteAllBytes($path, [Convert]::FromBase64String($env:ANDROID_KEYSTORE_BASE64))
           "ANDROID_KEYSTORE_PATH=$path" >> $env:GITHUB_ENV
 
@@ -181,7 +181,7 @@ jobs:
           EXPECTED_VERSION_NAME: ${{ steps.android-version.outputs.version_name }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $apk = Join-Path $PWD 'android/TabPanel.apk'
+          $apk = Join-Path $PWD 'android/LazarusDeck.apk'
           if (-not (Test-Path $apk)) { throw "APK not found: $apk" }
           if ((Get-Item $apk).Length -le 0) { throw 'APK is empty' }
 
@@ -227,8 +227,8 @@ jobs:
       - name: Upload validated APK
         uses: actions/upload-artifact@v6
         with:
-          name: TabPanel-Android-APK
-          path: android/TabPanel.apk
+          name: LazarusDeck-Android-APK
+          path: android/LazarusDeck.apk
           if-no-files-found: error
           retention-days: 14
 

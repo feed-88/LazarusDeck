@@ -50,7 +50,7 @@ If -VersionTag is omitted, the script uses the latest available v* Git tag. Fetc
 
 The Windows executable receives the tag's numeric version as Version, AssemblyVersion and FileVersion, and the complete tag version as InformationalVersion. The Android build injects the matching versionCode and versionName into a generated manifest under android/build/; the tracked manifest remains version-neutral.
 
-For Android, install JDK 17, Android SDK platform android-19 and Android Build Tools 35.0.0. Configure JAVA_HOME and ANDROID_SDK_ROOT (or ANDROID_HOME), or place the tools in the sibling tabpanel-tools/jdk and tabpanel-tools/sdk directories. The script writes android/TabPanel.apk.
+For Android, install JDK 17, Android SDK platform android-19 and Android Build Tools 35.0.0. Configure JAVA_HOME and ANDROID_SDK_ROOT (or ANDROID_HOME), or place the tools in the sibling lazarusdeck-tools/jdk and lazarusdeck-tools/sdk directories. The script writes android/LazarusDeck.apk.
 
 Without a configured keystore, Android builds use a local debug key and are suitable only for testing. Never distribute a debug-signed APK as an update to a release-signed installation.
 
@@ -70,7 +70,7 @@ GitHub Actions requires four repository secrets to sign CI APK artifacts and off
 Create or use the existing release keystore and keep a secure backup. Do not regenerate it between releases: Android updates must be signed with the same key. Convert the keystore to a single-line Base64 value in PowerShell:
 
 ```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes('C:\secure\tabpanel-release.keystore')) | Set-Clipboard
+[Convert]::ToBase64String([IO.File]::ReadAllBytes('C:\secure\lazarusdeck-release.keystore')) | Set-Clipboard
 ```
 
 In GitHub, open Settings → Secrets and variables → Actions → New repository secret and add the four values above. Never commit the keystore, passwords or Base64 value to the repository. For local release-signed builds, set ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD in the build process environment; otherwise the script deliberately falls back to a debug key.

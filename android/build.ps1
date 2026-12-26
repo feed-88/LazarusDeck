@@ -16,10 +16,10 @@ if ($VersionCode -le 0 -or [string]::IsNullOrWhiteSpace($VersionName)) {
 # Local builds use a debug key unless a persistent release key is configured
 # through ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS
 # and ANDROID_KEY_PASSWORD environment variables.
-$tools = Join-Path (Split-Path -Parent $repoRoot) 'tabpanel-tools'
+$tools = Join-Path (Split-Path -Parent $repoRoot) 'lazarusdeck-tools'
 $jdk = if ($env:JAVA_HOME) { $env:JAVA_HOME } else {
     $jdkDirectory = Get-ChildItem (Join-Path $tools 'jdk') -Directory | Select-Object -First 1
-    if (-not $jdkDirectory) { throw 'JDK not found. Set JAVA_HOME or install it under ..\tabpanel-tools\jdk.' }
+    if (-not $jdkDirectory) { throw 'JDK not found. Set JAVA_HOME or install it under ..\lazarusdeck-tools\jdk.' }
     $jdkDirectory.FullName
 }
 $sdk = if ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT } elseif ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $tools 'sdk' }
@@ -73,7 +73,7 @@ if ($keystorePath) {
     # Convenient for local testing only. Never distribute debug-signed APKs.
     $keystorePath = Join-Path $here 'debug.keystore'
     if (-not (Test-Path $keystorePath)) {
-        & (Join-Path $jdk 'bin/keytool.exe') -genkeypair -keystore $keystorePath -storepass android -keypass android -alias key -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=TabPanel'
+        & (Join-Path $jdk 'bin/keytool.exe') -genkeypair -keystore $keystorePath -storepass android -keypass android -alias key -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=LazarusDeck'
         if ($LASTEXITCODE -ne 0) { throw 'Debug keystore generation failed.' }
     }
     $ksArgs = @('--ks', $keystorePath, '--ks-pass', 'pass:android', '--ks-key-alias', 'key', '--key-pass', 'pass:android')
@@ -82,6 +82,6 @@ if ($keystorePath) {
 $alignedApk = Join-Path $out 'aligned.apk'
 & (Join-Path $bt 'zipalign.exe') -f 4 (Join-Path $out 'app.apk') $alignedApk
 if ($LASTEXITCODE -ne 0) { throw 'zipalign failed.' }
-& (Join-Path $bt 'apksigner.bat') sign @ksArgs --out (Join-Path $here 'TabPanel.apk') $alignedApk
+& (Join-Path $bt 'apksigner.bat') sign @ksArgs --out (Join-Path $here 'LazarusDeck.apk') $alignedApk
 if ($LASTEXITCODE -ne 0) { throw 'apksigner failed.' }
-Write-Host "OK -> $(Join-Path $here 'TabPanel.apk') ($VersionName, versionCode $VersionCode)"
+Write-Host "OK -> $(Join-Path $here 'LazarusDeck.apk') ($VersionName, versionCode $VersionCode)"

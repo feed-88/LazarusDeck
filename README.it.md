@@ -36,21 +36,21 @@ Scarica l'ultima versione dalla pagina [GitHub Releases](https://github.com/feed
 
 | File | Dove installarlo | Requisiti |
 |---|---|---|
-| `TabPanel.exe` | PC Windows | Windows a 64 bit |
-| `TabPanel.apk` | Tablet Android o Android TV | Android 4.4 o superiore |
+| `LazarusDeck.exe` | PC Windows | Windows a 64 bit |
+| `LazarusDeck.apk` | Tablet Android o Android TV | Android 4.4 o superiore |
 
 Il numero di versione è indicato nel tag Git e nel titolo della release, non nel nome dei file scaricati.
 
 ### PC Windows
 
-1. Scarica e avvia il file `TabPanel.exe` dalla release.
+1. Scarica e avvia il file `LazarusDeck.exe` dalla release.
 2. Quando Windows Firewall lo richiede, consenti l'accesso sulle **reti private**.
 3. LazarusDeck compare nell'area di notifica, vicino all'orologio. Dal menu puoi aprire il pannello, gestire il PIN di associazione oppure attivare l'avvio automatico con Windows.
 4. Per cambiare il PIN di associazione, apri **Gestione PIN** dal menu dell'area di notifica e seleziona **Rigenera PIN**. Il nuovo PIN sarà richiesto per le associazioni future; i dispositivi già associati resteranno collegati.
 
 ### Tablet Android o TV
 
-1. Scarica e installa `TabPanel.apk` dalla release. Potrebbe essere necessario consentire l'installazione da origini sconosciute.
+1. Scarica e installa `LazarusDeck.apk` dalla release. Potrebbe essere necessario consentire l'installazione da origini sconosciute.
 2. Avvia LazarusDeck: l'app cerca automaticamente i PC con l'agente attivo sulla rete locale.
 3. Seleziona il tuo PC. Se non compare, scegli **Indirizzo manuale** e inserisci `IP:8765`.
 4. Quando compare la richiesta nativa Android, inserisci il PIN a sei cifre mostrato dall'agente Windows. Il PIN viene richiesto all'avvio dell'app anche se il dispositivo era già stato associato: un token salvato non salta questo controllo.
@@ -74,8 +74,8 @@ Se ometti `-VersionTag`, viene utilizzato l'ultimo tag disponibile. Puoi usare `
 
 Per l'utilizzo normale è sufficiente scaricare i due file della release:
 
-- **Windows:** `TabPanel.exe`
-- **Android:** `TabPanel.apk`
+- **Windows:** `LazarusDeck.exe`
+- **Android:** `LazarusDeck.apk`
 
 ## Associazione e PIN
 
