@@ -17,7 +17,7 @@ public class SharedStylesTests
     }
 
     [Fact]
-    public void BuildPage_ReplacesBothPlaceholders()
+    public void BuildPage_ReplacesAllPlaceholders()
     {
         const string template = "<head><!-- TP_SHARED_STYLES --><!-- TP_DASHBOARD_STYLES --></head><body><!-- SIDEBAR -->x</body>";
         string html = Encoding.UTF8.GetString(HttpServer.BuildPage(template, "<nav>S</nav>", "body{color:red}", ".dashboard{color:blue}"));
@@ -40,6 +40,14 @@ public class SharedStylesTests
     {
         string html = ReadResource(page);
         Assert.Equal(1, CountOccurrences(html, "<!-- TP_SHARED_STYLES -->"));
+    }
+
+    [Fact]
+    public void DashboardStylesPlaceholder_IsDeclaredOnlyOnDashboardPage()
+    {
+        Assert.Equal(1, CountOccurrences(ReadResource("panel.html"), "<!-- TP_DASHBOARD_STYLES -->"));
+        foreach (string page in Pages.Where(page => page != "panel.html"))
+            Assert.Equal(0, CountOccurrences(ReadResource(page), "<!-- TP_DASHBOARD_STYLES -->"));
     }
 
     [Fact]
