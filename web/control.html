@@ -66,22 +66,17 @@ html,body{margin:0;padding:0;height:100%;background:#0b0f14;color:#e6edf3;
 @media(max-width:760px){.tp-content{left:66px}}
 
 /* Control page keeps the shared sidebar, like the other sections */
-#bar{padding:0 12px;gap:8px;background:#101a28;border-bottom:1px solid #253b55}
-#back{background:#123d79;border:1px solid #2f81f7;color:#fff;font-weight:700;
-  box-shadow:0 2px 8px rgba(31,111,235,.22);margin-right:0;white-space:nowrap}
-#back:active{background:#1f6feb}
-#tabs{margin-left:auto;margin-right:auto}
-#st{color:#8badd2}
+#bar{padding:0 12px;background:#101a28;border-bottom:1px solid #253b55}
+#tabs{margin-left:auto;margin-right:0}
+#tabs .btn{margin-right:8px}
+#tabs .btn:last-child{margin-right:0}
+#st{display:none}
 @media(max-width:560px){
- #bar{padding:0 6px;gap:3px}
- #back{padding:0 10px;font-size:14px}
- #tabs .btn{padding:0 9px;margin-right:3px;font-size:14px}
- #st{display:none}
+ #bar{padding:0 6px}
+ #tabs .btn{padding:0 8px;margin-right:4px;font-size:13px}
 }
 @media(max-width:380px){
- #back .back-label{display:none}
- #back{min-width:40px;padding:0 10px}
- #tabs .btn{padding:0 7px;font-size:13px}
+ #tabs .btn{padding:0 6px;font-size:12px}
 }
 
 /* Shared ambient background — consistent with the games library */
@@ -95,9 +90,9 @@ body.light{background-color:#eef2f7!important;background-image:radial-gradient(e
 <!-- SIDEBAR -->
 <div class="tp-content">
 <div id="bar">
-  <a class="btn" id="back" href="/" aria-label="Torna al pannello">&larr; <span class="back-label">Indietro</span></a>
+  <div class="tp-header-status"><div id="tp-connection" class="checking"><span class="dot"></span><span id="tp-connection-label">Verifica connessione</span></div><div id="tp-device">PC: --</div></div>
   <div id="tabs"><button class="btn on" id="tPad">Touchpad</button><button class="btn" id="tKb">Tastiera</button><button class="btn" id="tOpt">Opzioni</button></div>
-  <div id="st"></div>
+  <div id="st" aria-live="polite"></div>
 </div>
 <div id="main">
   <div id="pad">
@@ -125,6 +120,8 @@ body.light{background-color:#eef2f7!important;background-image:radial-gradient(e
 <script>
 (function(){
 function $(id){return document.getElementById(id);}
+function setPcStatus(online,host){var el=$('tp-connection');if(!el)return;el.className=online?'online':'offline';$('tp-connection-label').textContent=online?'PC connesso':'PC non raggiungibile';$('tp-device').textContent=online?'PC: '+(host||'connesso'):'PC: non disponibile';}
+function pollPcStatus(){var x=new XMLHttpRequest();x.open('GET','/api/stats?_='+new Date().getTime(),true);x.timeout=4000;x.onreadystatechange=function(){if(x.readyState!==4)return;if(x.status===200){try{var s=JSON.parse(x.responseText);setPcStatus(true,s.host);}catch(e){setPcStatus(false);}}else setPcStatus(false);};x.onerror=function(){setPcStatus(false);};x.send();}
 function getCookie(name){name=name||'tp_token';var m=document.cookie.match(new RegExp('(?:^|;\\s*)'+name+'=([^;]*)'));return m?m[1]:'';}
 function setCookie(v){document.cookie='tp_token='+v+'; path=/; max-age=315360000';}
 function deviceId(){
@@ -386,7 +383,6 @@ drawOpt();
 /* ---------- physical keyboard / TV remote ---------- */
 var menuMode=false,menuIdx=1,rep={},enterDown=false;
 var menuItems=[
-  {el:$('back'),go:function(){location.href='/';}},
   {el:$('tPad'),go:function(){tab('pad');}},
   {el:$('tKb'),go:function(){tab('kb');}},
   {el:$('tOpt'),go:function(){tab('opt');}}
@@ -402,7 +398,7 @@ function drawMenu(){
 window.tpBack=function(){
   if($('pair').style.display==='block'){location.href='/';return true;}  /* Back on the PIN screen = cancel */
   menuMode=!menuMode;
-  if(menuMode){menuIdx=curTab==='pad'?1:(curTab==='kb'?2:3);}
+  if(menuMode){menuIdx=curTab==='pad'?0:(curTab==='kb'?1:2);}
   drawMenu();return true;
 };
 var SPECIAL={8:'backspace',9:'tab',27:'esc',46:'delete',36:'home',35:'end',33:'pgup',34:'pgdn',45:'insert'};
@@ -455,6 +451,7 @@ document.addEventListener('keypress',function(e){
   if(e.charCode>=32&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();add({t:'text',s:String.fromCharCode(e.charCode)});}
 },false);
 
+pollPcStatus();setInterval(pollPcStatus,5000);
 if(!token)showPair('');else add({t:'ping'});
 })();
 </script>
