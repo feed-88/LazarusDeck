@@ -36,21 +36,21 @@ Get the latest version from the [GitHub Releases page](https://github.com/feed-8
 
 | File | Install on | Requirements |
 |---|---|---|
-| `TabPanel.exe` | Windows PC | Windows 64-bit |
-| `TabPanel.apk` | Android tablet or Android TV | Android 4.4 or later |
+| `LazarusDeck.exe` | Windows PC | Windows 64-bit |
+| `LazarusDeck.apk` | Android tablet or Android TV | Android 4.4 or later |
 
 The version number is included in the Git tag and release title, not in the downloaded file names.
 
 ### Windows PC
 
-1. Download and run `TabPanel.exe` from the release.
+1. Download and run `LazarusDeck.exe` from the release.
 2. When Windows Firewall prompts you, allow access on **private networks**.
 3. LazarusDeck appears in the system tray, near the clock. Open its menu to launch the panel, manage the pairing PIN, or enable startup with Windows.
 4. To change the pairing PIN, open **Gestione PIN** from the tray menu and choose **Regenerate PIN**. The new PIN is required for future pairings; devices already paired remain connected.
 
 ### Android tablet or TV
 
-1. Download and install `TabPanel.apk` from the release. You may need to allow installation from unknown sources.
+1. Download and install `LazarusDeck.apk` from the release. You may need to allow installation from unknown sources.
 2. Launch LazarusDeck. It automatically searches for PCs running the agent on the local network.
 3. Select your PC. If it is not listed, choose **Manual address** and enter `IP:8765`.
 4. Enter the six-digit PIN shown by the Windows agent when the native Android pairing prompt appears. The PIN is requested at app startup, even if the device has been paired before; a saved token does not bypass this check.
@@ -74,8 +74,8 @@ Omit `-VersionTag` to use the latest available version tag. Use `-Target Windows
 
 For normal use, simply download the two release files:
 
-- **Windows:** `TabPanel.exe`
-- **Android:** `TabPanel.apk`
+- **Windows:** `LazarusDeck.exe`
+- **Android:** `LazarusDeck.apk`
 
 ## Pairing and PIN
 
