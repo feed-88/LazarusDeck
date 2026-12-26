@@ -71,7 +71,7 @@ sealed class HttpRoutes
             {
                 string version = Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
                     ?? Assembly.GetExecutingAssembly().GetName().Version?.ToString() ?? "Sconosciuta";
-                HttpServer.SendJson(ns, 200, new { name = "TabPanel", version, developer = "feed-88", repository = "https://github.com/feed-88/TabPanel" }, close);
+                HttpServer.SendJson(ns, 200, new { name = "TabPanel", version, developer = "feed-88", repository = "https://github.com/feed-88/LazarusDeck" }, close);
                 return true;
             }
             if (_pages.TryGetValue(path, out var page)) { HttpServer.Send(ns, 200, page, "text/html; charset=utf-8", close); return true; }
@@ -84,7 +84,7 @@ sealed class HttpRoutes
                     return true;
                 }
                 string html = "<meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><body style='font:20px sans-serif;padding:32px;max-width:620px;margin:auto;background:#f5f7fa;color:#172033'>" +
-                    "<h2>TabPanel - PIN di associazione</h2>" +
+                    "<h2>LazarusDeck - PIN di associazione</h2>" +
                     $"<p id='pin' style='font-size:64px;letter-spacing:12px;margin:10px 0;font-weight:700'>{Remote.GetPin()}</p>" +
                     "<p>Inseriscilo sul tablet nella schermata Controllo.</p>" +
                     $"<p style='color:#666'>Dispositivi associati: <b id='count'>{Remote.PairedCount()}</b></p>" +
