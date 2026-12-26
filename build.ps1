@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'scripts/Versioning.ps1')
 $version = Get-TabPanelVersion -VersionTag $VersionTag
-Write-Host "Building TabPanel $($version.VersionName) from $($version.SourceTag) (Android versionCode $($version.VersionCode))."
+Write-Host "Building LazarusDeck $($version.VersionName) from $($version.SourceTag) (Android versionCode $($version.VersionCode))."
 
 if ($Target -in @('All', 'Windows')) {
     $output = Join-Path $PSScriptRoot 'artifacts/windows'
@@ -19,4 +19,4 @@ if ($Target -in @('All', 'Android')) {
     & (Join-Path $PSScriptRoot 'android/build.ps1') -VersionCode $version.VersionCode -VersionName $version.VersionName
     if ($LASTEXITCODE -ne 0) { throw 'Android build failed.' }
 }
-Write-Host "Build completed for TabPanel $($version.VersionName)."
+Write-Host "Build completed for LazarusDeck $($version.VersionName)."
