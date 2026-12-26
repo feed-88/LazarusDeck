@@ -24,7 +24,7 @@ body.light{background-color:#eef2f7!important;background-image:radial-gradient(e
 </style><!-- TP_SHARED_STYLES -->
 </head><body>
 <!-- SIDEBAR -->
-<main id="content" class="tp-page-shell"><div class="tp-page-header tp-settings-header"><span class="tp-settings-brand">LazarusDeck</span><div class="tp-page-actions"><span class="tp-settings-meta">Preferenze locali</span></div></div><header class="tp-page-intro"><div class="tp-page-eyebrow">PERSONALIZZAZIONE</div><h1 class="tp-page-title">Impostazioni</h1><p class="tp-page-description">Personalizza l’aspetto di LazarusDeck e scegli quali informazioni visualizzare nel pannello principale.</p></header>
+<main id="content" class="tp-page-shell"><div class="tp-page-header tp-settings-header"><div class="tp-header-status"><div id="tp-connection" class="checking"><span class="dot"></span><span id="tp-connection-label">Verifica connessione</span></div><div id="tp-device">PC: --</div></div><div class="tp-page-actions"></div></div><header class="tp-page-intro"><div class="tp-page-eyebrow">PERSONALIZZAZIONE</div><h1 class="tp-page-title">Impostazioni</h1><p class="tp-page-description">Personalizza l’aspetto di LazarusDeck e scegli quali informazioni visualizzare nel pannello principale.</p></header>
 <section class="card tp-page-card"><h2>Tema</h2><p class="muted">Scegli l’aspetto dell’interfaccia. La scelta viene applicata anche alle altre sezioni di LazarusDeck.</p>
 <div class="choice"><button type="button" id="dark">Scuro</button><button type="button" id="light">Chiaro</button></div><div class="status" id="saved" aria-live="polite"></div></section>
 <section class="card tp-page-card"><h2>Schede del pannello</h2><p class="muted">Scegli quali schede visualizzare nel pannello principale. Le modifiche vengono salvate su questo dispositivo.</p>
@@ -48,6 +48,9 @@ body.light{background-color:#eef2f7!important;background-image:radial-gradient(e
 <section class="card tp-page-card"><h2>Menu laterale</h2><p class="muted">Puoi ridurre il menu usando il controllo in basso a sinistra. La preferenza viene mantenuta tra le pagine.</p></section></main>
 <script>
 (function(){
+  function setPcStatus(online,host){var el=document.getElementById('tp-connection');if(!el)return;el.className=online?'online':'offline';document.getElementById('tp-connection-label').textContent=online?'PC connesso':'PC non raggiungibile';document.getElementById('tp-device').textContent=online?'PC: '+(host||'connesso'):'PC: non disponibile';}
+  function pollPcStatus(){var x=new XMLHttpRequest();x.open('GET','/api/stats?_='+new Date().getTime(),true);x.timeout=4000;x.onreadystatechange=function(){if(x.readyState!==4)return;if(x.status===200){try{var s=JSON.parse(x.responseText);setPcStatus(true,s.host);}catch(e){setPcStatus(false);}}else setPcStatus(false);};x.onerror=function(){setPcStatus(false);};x.send();}
+  pollPcStatus();setInterval(pollPcStatus,5000);
   var dark=document.getElementById('dark');
   var light=document.getElementById('light');
   var themeStatus=document.getElementById('saved');
