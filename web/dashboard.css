@@ -1,0 +1,52 @@
+
+/* Dashboard: retain the existing data widgets while using the shared card system. */
+.tp-dashboard-header{height:82px}
+.tp-dashboard-status{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;min-width:0}
+.tp-dashboard-status #tp-connection{padding:8px 11px;border:1px solid rgba(125,164,210,.16);border-radius:20px;background:rgba(12,22,36,.72);margin:0 12px 0 0}
+.tp-dashboard-status #tp-device{font-size:11px;letter-spacing:.2px;margin:0;max-width:190px}
+.tp-dashboard-actions #clock{font-size:19px;color:#b1c3d8;margin:0 14px 0 0;white-space:nowrap}
+.tp-dashboard-actions .btn{height:38px;line-height:36px;border-radius:20px;background:#153b69;border-color:#3479bd;color:#fff;font-size:13px;font-weight:700}
+.tp-dashboard-error{min-height:18px;padding-top:5px;font-size:12px;color:#ff7777}
+.tp-dashboard-intro{margin-top:14px;padding:28px 34px}
+.tp-dashboard-summary,.tp-dashboard-detail{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:12px -8px 0}
+.tp-dashboard-summary .sc{float:none;width:calc(25% - 16px);height:auto;min-height:112px;margin:8px;padding:16px 18px;background:rgba(17,29,45,.92);border-color:rgba(108,164,226,.20);border-radius:13px}
+.tp-dashboard-summary .sc .l{font-size:13px;color:#8fa4bd}
+.tp-dashboard-summary .sc .v{font-size:29px;color:#f2f6fc}
+.tp-dashboard-summary .sc .s{font-size:12px;color:#8fa4bd}
+.tp-dashboard-summary .sc .badge{width:36px;height:36px;line-height:36px;right:13px;top:13px}
+.tp-dashboard-detail{margin-top:8px}
+.tp-dashboard-detail .dc{float:none;width:calc(33.333% - 16px);height:360px;margin:8px;padding:16px 17px 10px;background:rgba(17,29,45,.92);border-color:rgba(108,164,226,.20);border-radius:13px}
+.tp-dashboard-detail .dc h3{color:#f3f7fd;border-bottom-color:rgba(125,164,210,.18)}
+.tp-dashboard-detail .r{background:rgba(7,14,24,.55);border:1px solid rgba(125,164,210,.10)}
+.tp-dashboard-detail .rl,.tp-dashboard-detail .rv{color:#dce8f6}
+.tp-dashboard-detail .rv small,.tp-dashboard-detail .sub,.tp-dashboard-detail .dk span{color:#8fa4bd}
+.tp-dashboard-detail .pb,.tp-dashboard-detail .cr .cb{background:#27384d}
+body.light .tp-dashboard-summary .sc,body.light .tp-dashboard-detail .dc{background:#fff;border-color:#d2deeb}
+body.light .tp-dashboard-summary .sc .l,body.light .tp-dashboard-summary .sc .s{color:#526a85}
+body.light .tp-dashboard-summary .sc .v{color:#202f43}
+body.light .tp-dashboard-detail .dc h3{color:#202f43;border-bottom-color:#e1e8f0}
+body.light .tp-dashboard-detail .r{background:#f3f7fb;border-color:#e1e8f0}
+body.light .tp-dashboard-detail .rl,body.light .tp-dashboard-detail .rv{color:#202f43}
+body.light .tp-dashboard-detail .rv small,body.light .tp-dashboard-detail .sub,body.light .tp-dashboard-detail .dk span{color:#526a85}
+body.light .tp-dashboard-actions #clock{color:#526a85}
+@media(max-width:1100px){.tp-dashboard-summary .sc{width:calc(50% - 16px)}.tp-dashboard-detail .dc{width:calc(50% - 16px)}}
+@media(max-width:760px){
+ .tp-dashboard-header{-webkit-flex-wrap:wrap;flex-wrap:wrap}
+ .tp-dashboard-status{width:100%;margin-bottom:8px}
+ .tp-dashboard-status #tp-device{max-width:120px}
+ .tp-dashboard-actions{width:100%;margin-left:0;-webkit-justify-content:flex-end;justify-content:flex-end}
+ .tp-dashboard-actions #clock{font-size:17px}
+ .tp-dashboard-intro{margin-top:12px}
+ .tp-dashboard-summary .sc{width:calc(50% - 16px);min-height:104px;padding:13px}
+ .tp-dashboard-summary .sc .v{font-size:25px}
+ .tp-dashboard-detail .dc{width:calc(100% - 16px);height:350px}}
+@media(max-width:420px){
+ .tp-dashboard-status #tp-connection{font-size:10px;padding:7px 8px}
+ .tp-dashboard-status #tp-device{font-size:10px;max-width:95px}
+ .tp-dashboard-actions .btn{font-size:11px;padding:0 11px}
+ .tp-dashboard-summary .sc .badge{width:30px;height:30px;line-height:30px;font-size:9px}}
+
+/* Dashboard selectors retain priority over the legacy page-specific rules. */
+body.tp-panel{padding:0 0 38px}
+#top.tp-dashboard-header{height:82px}
+#err.tp-dashboard-error{position:static;left:auto;top:auto}
