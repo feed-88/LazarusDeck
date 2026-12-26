@@ -19,12 +19,14 @@ public class SharedStylesTests
     [Fact]
     public void BuildPage_ReplacesBothPlaceholders()
     {
-        const string template = "<head><!-- TP_SHARED_STYLES --></head><body><!-- SIDEBAR -->x</body>";
-        string html = Encoding.UTF8.GetString(HttpServer.BuildPage(template, "<nav>S</nav>", "body{color:red}"));
+        const string template = "<head><!-- TP_SHARED_STYLES --><!-- TP_DASHBOARD_STYLES --></head><body><!-- SIDEBAR -->x</body>";
+        string html = Encoding.UTF8.GetString(HttpServer.BuildPage(template, "<nav>S</nav>", "body{color:red}", ".dashboard{color:blue}"));
 
         Assert.Contains("<style id=\"tp-shared-styles\">body{color:red}</style>", html);
+        Assert.Contains("<style id=\"tp-dashboard-styles\">.dashboard{color:blue}</style>", html);
         Assert.Contains("<nav>S</nav>", html);
         Assert.DoesNotContain("<!-- TP_SHARED_STYLES -->", html);
+        Assert.DoesNotContain("<!-- TP_DASHBOARD_STYLES -->", html);
         Assert.DoesNotContain("<!-- SIDEBAR -->", html);
     }
 
@@ -70,12 +72,23 @@ public class SharedStylesTests
     }
 
     [Fact]
+    public void DashboardStyles_AreSeparatedFromTheSharedStylesheet()
+    {
+        string shared = ReadResource("shared.css");
+        string dashboard = ReadResource("dashboard.css");
+        string panel = ReadResource("panel.html");
+        Assert.DoesNotContain(".tp-dashboard-summary", shared);
+        Assert.Contains(".tp-dashboard-summary", dashboard);
+        Assert.Equal(1, CountOccurrences(panel, "<!-- TP_DASHBOARD_STYLES -->"));
+    }
+
+    [Fact]
     public void EmbeddedWebAssets_AvoidCssUnsupportedByAndroid44WebView()
     {
         // Android 4.4 (API 19) is the documented minimum and ships a Chromium 30 WebView,
         // which ignores these properties. Use top/right/bottom/left and max-width/max-height instead.
         string[] forbidden = { "inset:", "object-fit" };
-        foreach (string asset in Pages.Append("shared.css"))
+        foreach (string asset in Pages.Append("shared.css").Append("dashboard.css"))
         {
             string content = ReadResource(asset);
             foreach (string token in forbidden)
